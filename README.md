@@ -191,7 +191,7 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 
 | Pieza | Plataforma | Configuración |
 |---|---|---|
-| Base de datos | Neon (PostgreSQL) | Crear el proyecto y copiar la cadena de conexión con el prefijo `postgresql+asyncpg://` |
+| Base de datos | Neon (PostgreSQL) | Crear el proyecto en Fráncfort y pegar en Render la cadena de conexión tal como la muestra Neon (la app la adapta) |
 | API | Render (Docker) | [`render.yaml`](render.yaml): las migraciones se aplican al arrancar |
 | Frontend | Vercel | [`frontend/vercel.json`](frontend/vercel.json): reenvía `/api/*` a Render (mismo origen, ver [ADR-0004](docs/adr/0004-autenticacion-y-sesion.md)) |
 

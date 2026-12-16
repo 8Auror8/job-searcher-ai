@@ -21,8 +21,8 @@
 
 | Fuente | Acceso | Lo que dice la documentación oficial | Decisión |
 |---|---|---|---|
-| **Adzuna API** | API key gratuita | Hay dos versiones de las condiciones. La del portal de desarrolladores permite cualquier uso tras un periodo de prueba de 14 días. La del PDF de enero de 2026 solo permite publicar ofertas, publicar estimaciones salariales y la investigación personal o de grado; el uso comercial requiere acuerdo previo. Exige un badge de atribución con enlace y prohíbe contactar con los proveedores de contenido de Adzuna. | ✅ **Usar** (proyecto académico, sin ánimo de lucro) con el badge "Jobs by Adzuna". Pendiente: confirmar el uso académico por email. |
-| **Jooble API** | API key mediante formulario | Dirigida a webmasters de portales o buscadores que quieran mostrar resultados de Jooble en su web. La página no indica precio ni límites, y las condiciones están en otra página que no se ha leído. | 🟡 **Solicitar key** y revisar las condiciones al recibirla. |
+| **Adzuna API** | API key con **25 llamadas de prueba en total**; el acceso completo es de pago (ver 2.4) | Hay dos versiones de las condiciones. La del portal de desarrolladores permite cualquier uso tras un periodo de prueba de 14 días. La del PDF de enero de 2026 solo permite publicar ofertas, publicar estimaciones salariales y la investigación personal o de grado; el uso comercial requiere acuerdo previo. Exige un badge de atribución con enlace y prohíbe contactar con los proveedores de contenido de Adzuna. | ✅ **Usar** (proyecto académico, sin ánimo de lucro) con el badge "Jobs by Adzuna". Pendiente: confirmar el uso académico por email. |
+| **Jooble API** | API key mediante formulario, **una por país** | Plan gratuito: 100 peticiones al día por key y país. Una key pedida en `jooble.org` solo da ofertas de **EE. UU.**; la nuestra se pidió en `es.jooble.org` (España). La página española de la API invita expresamente a "publicar los resultados con ofertas de empleo en tu web con diseño propio", pero las condiciones generales (versión del 07/12/2026) prohíben volver a publicar su contenido sin permiso escrito y acceder con procesos automáticos, y no aclaran si eso afecta a la API. No dicen nada sobre caché, IA ni uso junto a otras fuentes. | 🟡 **Pendiente de confirmación escrita** de Jooble. Mientras tanto, el adaptador se programa con datos inventados y queda desactivado. |
 | **Arbeitnow API** | Pública, sin key | Gratuita y abierta. Se pide enlazar al origen. | ✅ **Usar** con enlace a la oferta original. |
 | **Jobicy API** | Pública, sin key | Permite expresamente agregadores, productos de IA y uso comercial. Obliga a atribuir la fuente, a enlazar a la página original de Jobicy y a no sincronizar más de una vez por hora. | ✅ **Usar.** |
 | **Himalayas API** | Pública; key gratuita opcional | Permite expresamente alimentar buscadores y agentes de IA. Obliga a enlazar al origen, a no modificar el enlace de candidatura y a no pasar las ofertas a otros portales, agregadores ni Google Jobs. Con key: 60 peticiones por minuto. | ✅ **Usar** solo dentro de la app, sin exponer las ofertas a otros sitios. |
@@ -50,6 +50,16 @@ Estas APIs se consultan **empresa por empresa** (no permiten buscar en todas las
 - **7 fuentes confirmadas** en documentación oficial: Adzuna, Arbeitnow, Jobicy, Himalayas, RemoteOK, Greenhouse y Lever.
 - **6 utilizables con reservas o pendientes de confirmar:** Jooble, InfoJobs, Ashby, Personio, Recruitee y Workable.
 - **Descartadas:** SmartRecruiters, Remotive, LinkedIn, Indeed y Glassdoor.
+
+### 2.4 Límite de uso de Adzuna (16/12/2026)
+
+Al registrar la cuenta, Adzuna la deja en "Pending Activation", con **25 llamadas de prueba**. Para más hay que contratar un plan: API Access (5.000 llamadas al mes, 500 al día) o Pro (20.000 al mes). Reglas para el desarrollo:
+
+- **Desactivada por defecto.** Solo se llama a Adzuna si se activa expresamente en la configuración.
+- **Contador persistente con tope de 20 llamadas**, para reservar 5 para la demo de la defensa. Al llegar al tope, la fuente se omite sin error.
+- **Los resultados se guardan en caché** y la misma búsqueda no se repite.
+- **Ni los tests, ni la CI, ni las alertas diarias llaman a Adzuna.** Los tests usan respuestas inventadas con el mismo formato, porque el repositorio es público y no debe contener ofertas reales.
+- **La app tiene que funcionar sin Adzuna**, con el resto de fuentes.
 
 ## 3. Aplicación automática: hallazgo clave
 
@@ -106,8 +116,10 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 ## 6. Tareas legales pendientes
 
 - [x] **InfoJobs:** queda fuera del alcance (ADR-0003). Trabajo futuro: pedir autorización a gestiondatos@infojobs.net.
-- [ ] Escribir a Adzuna para confirmar el uso académico y los límites de llamadas.
-- [ ] Solicitar la API key de Jooble y revisar sus condiciones.
+- [ ] Escribir a Adzuna para pedir acceso académico gratuito y confirmar que el uso está permitido (hoy: 25 llamadas de prueba).
+- [x] Solicitar la API key de Jooble y revisar sus condiciones (16/12/2026).
+- [ ] Pedir a Jooble que confirme por escrito lo que su página no aclara: guardar resultados en caché, puntuarlos con IA y mostrarlos junto a otras fuentes.
+- [ ] Al programar el adaptador de Jooble: usar `https://es.jooble.org/api/{key}` (su ejemplo usa HTTP sin cifrar) y ocultar la URL en los logs, porque la key va en la ruta.
 - [ ] Confirmar la autenticación y las condiciones de Recruitee, y si Ashby y Personio admiten la lectura por terceros.
 - [ ] Redactar la política de privacidad y los textos de consentimiento (Sprint 5).
 - [ ] Revisión final de todas las condiciones (Sprint 6).
@@ -122,7 +134,7 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 - [Remotive – Public API](https://remotive.com/remote-jobs/api)
 - [Free job APIs in 2026 (jobspipe)](https://jobspipe.dev/blog/free-job-api)
 - [Jooble – REST API documentation](https://jooblehelpcenter.freshdesk.com/en/support/solutions/articles/60001448238-rest-api-documentation)
-- [Jooble – API](https://jooble.org/api/about)
+- [Jooble – API](https://jooble.org/api/about) · [condiciones generales](https://jooble.org/info/terms)
 - [InfoJobs – portal de desarrolladores](https://developer.infojobs.net/) · [lista de operaciones](https://developer.infojobs.net/documentation/operation-list/index.xhtml) · [OAuth2 de usuario](https://developer.infojobs.net/documentation/user-oauth2/index.xhtml)
 - [Lever – Postings API (GitHub oficial)](https://github.com/lever/postings-api)
 - [Ashby – Public Job Posting API](https://developers.ashbyhq.com/docs/public-job-posting-api)

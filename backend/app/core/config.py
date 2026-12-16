@@ -3,10 +3,34 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 _DEV_SECRET = "dev-insecure-secret-change-me-0123456789abcdef"  # noqa: S105 - dev-only default
+
+
+def normalize_database_url(value: str) -> str:
+    """Accept the connection string exactly as Neon/Render show it.
+
+    They give `postgresql://...?sslmode=require&channel_binding=require`, but we use the asyncpg
+    driver, which takes `ssl` and rejects libpq-only options.
+    """
+    url = make_url(value.strip())
+    if url.drivername not in {"postgres", "postgresql", "postgresql+asyncpg"}:
+        return value.strip()
+    query = dict(url.query)
+    query.pop("channel_binding", None)
+    sslmode = query.pop("sslmode", None)
+    if sslmode is not None:
+        query.setdefault("ssl", sslmode)
+    host = url.host
+    if host and host.endswith(".neon.tech"):
+        # Use the direct endpoint: SQLAlchemy already pools connections, and asyncpg's prepared
+        # statements can clash with Neon's transaction-mode pooler.
+        host = host.replace("-pooler.", ".", 1)
+    url = url.set(drivername="postgresql+asyncpg", host=host, query=query)
+    return url.render_as_string(hide_password=False)
 
 
 class Settings(BaseSettings):
@@ -52,6 +76,11 @@ class Settings(BaseSettings):
     @property
     def google_enabled(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret)
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        return normalize_database_url(value)
 
     @model_validator(mode="after")
     def _check_production_safety(self) -> "Settings":

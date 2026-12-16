@@ -15,18 +15,20 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: DATABASE_URL
-        sync: false   # Neon connection string: postgresql+asyncpg://...?ssl=require
+        sync: false   # Neon connection string, pasted exactly as Neon shows it
       - key: JWT_SECRET
         generateValue: true
       - key: FRONTEND_URL
         sync: false   # https://<your-app>.vercel.app
+      - key: ANTHROPIC_API_KEY
+        sync: false   # a separate key from the local one, with its own spend limit
       - key: GOOGLE_CLIENT_ID
-        sync: false
+        sync: false   # optional: leave empty to disable Google sign-in
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_REDIRECT_URI
         sync: false   # https://<your-app>.vercel.app/api/auth/google/callback
       - key: RESEND_API_KEY
-        sync: false
+        sync: false   # optional: when empty, emails are written to the service logs
       - key: EMAIL_FROM
-        sync: false
+        value: JobPilot AI <onboarding@resend.dev>

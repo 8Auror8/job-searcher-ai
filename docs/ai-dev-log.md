@@ -107,3 +107,15 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
 - **Decisión sobre el modelo:** se usa `claude-haiku-5-5` para la extracción, según el planning aprobado (ADR-0001, presupuesto menor de 10 €/mes). Se puede cambiar con `AI_MODEL_EXTRACTION`.
 - **Resultado:** backend con 59 tests y 94 % de cobertura; frontend con 18 tests; 0 vulnerabilidades.
 - **Pendiente:** probar la extracción con una clave real de Anthropic y medir la precisión (OE1, ≥ 90 %) con el conjunto de evaluación del Sprint 3.
+
+### 16/12/2026 · Antes del Sprint 3 · Fuentes reales, empresas y preparación del despliegue
+- **Objetivo:** conseguir las claves, acotar las fuentes y dejar el código listo para Neon y Render.
+- **Qué hizo la IA:**
+  - Revisó las condiciones y límites reales de Adzuna y Jooble, y actualizó `legal.md`.
+  - Consultó las APIs públicas de Greenhouse y Lever para comprobar qué empresas publican ahí (`empresas.md`).
+  - Hizo que la app acepte la cadena de conexión tal como la da Neon, con tests, y añadió la clave de Anthropic a `render.yaml`.
+- **Errores de la IA detectados:**
+  1. Dio por gratuita la API de Adzuna. Al registrarse, quien realiza el TFM vio que solo incluye 25 llamadas de prueba. **Lección:** "API key gratuita" en la documentación no equivale a uso gratuito; hay que registrarse para saberlo.
+  2. `render.yaml` habría fallado en el primer despliegue: pedía una URL que Neon no da en ese formato y no incluía la clave de Anthropic.
+- **Hallazgo:** ninguna gran consultora apareció en Greenhouse ni en Lever, así que su cobertura depende de los agregadores.
+- **Pendiente:** desplegar, y probar la conexión con la base de datos real de Neon.

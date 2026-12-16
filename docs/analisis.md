@@ -175,7 +175,7 @@ El diseño detallado (ERD y diagramas de secuencia) se hace en el Sprint 1.
 | ID | Riesgo | Prob. | Impacto | Mitigación |
 |---|---|---|---|---|
 | R1 | Las condiciones de las plataformas impiden el envío automático | **Confirmado → resuelto** | — | Se elimina el envío en nombre del usuario ([ADR-0003](adr/0003-sin-envio-automatico.md)) |
-| R2 | Cobertura de ofertas insuficiente sin LinkedIn ni InfoJobs | Media | Alto | Agregadores (Adzuna, Jooble) + plataformas de selección con una lista amplia de empresas; medir la cobertura por fuente en la evaluación |
+| R2 | Cobertura de ofertas insuficiente en España sin LinkedIn ni InfoJobs, y con Adzuna limitada a 25 llamadas de prueba | Alta | Alto | Pedir acceso académico a Adzuna y la key de Jooble; agregadores (Adzuna, Jooble) + plataformas de selección con una lista amplia de empresas; medir la cobertura por fuente en la evaluación |
 | R3 | Una API de empleo cambia, cae o limita el uso | Media | Medio | Patrón adapter, varias fuentes, caché, tests con mocks |
 | R4 | El coste de la IA supera el presupuesto | Baja | Medio | Haiku, filtro previo con embeddings, caché de prompts, topes y alerta de gasto |
 | R5 | Calidad del matching insuficiente | Media | Alto | Conjunto de evaluación desde el Sprint 3 e iteración de prompts |
