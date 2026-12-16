@@ -286,7 +286,7 @@ Decisiones, datos enviados y coste en el [ADR-0006](adr/0006-encaje-de-ofertas.m
 | Recuperar / restablecer | `/forgot-password`, `/reset-password` | Formularios simples | 1 |
 | Panel | `/app` | Barra lateral (Ofertas, CVs, Candidaturas, Alertas, Estadísticas, Cuenta) y contenido | 1 (vacío) → 2–5 |
 | CVs | `/app/cvs` | Lista de versiones, subir CV o PDF de LinkedIn, editor de perfil | 2 |
-| Ofertas | `/app/jobs` | Tarjetas con puntuación, filtros y "Preparar candidatura" | 3 |
+| Ofertas | `/app/jobs` | Búsqueda con progreso, tarjetas con nota y explicación, filtros, guardar y descartar. En el Sprint 4, "Preparar candidatura" | 3 |
 | Preparar candidatura | `/app/jobs/:id/prepare` | Carta, respuestas, adaptación del CV y "Ir a la oferta" | 4 |
 | Candidaturas | `/app/applications` | Tablero por estados | 4 |
 | Alertas / Estadísticas | `/app/alerts`, `/app/stats` | Gestión de alertas, gráficos | 5 |
@@ -312,4 +312,5 @@ Decisiones, datos enviados y coste en el [ADR-0006](adr/0006-encaje-de-ofertas.m
   - Usa `fetch` con `credentials: 'include'`.
   - Envía la cabecera `X-CSRF-Token` en las peticiones que modifican datos.
   - Ante un 401, intenta una vez `POST /auth/refresh`.
+- **Ofertas:** mientras hay una búsqueda activa se consulta su estado cada 2 segundos, y la lista se actualiza según se puntúan. Si falta el consentimiento, se pide antes de enviar ningún dato.
 - **Estilos:** Tailwind CSS. Los formularios son accesibles (etiquetas, errores asociados y foco visible).

@@ -118,7 +118,7 @@ jobpilot-ai/
 └── README.md
 ```
 
-> Sprint 3, en curso: existen `backend/` (autenticación, CVs, extracción con IA, preferencias, descarga de ofertas en `services/jobs/` y encaje en `services/matching/`), `frontend/` y `docs/`. El encaje funciona por API; el panel de ofertas aún no está hecho. Las carpetas `eval/` y `e2e/` llegan en los siguientes sprints.
+> Sprint 3, en curso: existen `backend/` (autenticación, CVs, extracción con IA, preferencias, descarga de ofertas en `services/jobs/` y encaje en `services/matching/`), `frontend/` y `docs/`. El panel de ofertas (`/app/jobs`) busca, puntúa y filtra; falta la evaluación del encaje. Las carpetas `eval/` y `e2e/` llegan en los siguientes sprints.
 
 ## Instalación y ejecución
 
@@ -190,7 +190,7 @@ python -m app.cli.sync_jobs "python developer" "data analyst"
 
 **Estado actual (Sprint 3, en curso):**
 - Backend: 162 tests, 95 % de cobertura.
-- Frontend: 18 tests.
+- Frontend: 28 tests.
 - La CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) exige cobertura ≥ 70 %, que las migraciones funcionen sobre PostgreSQL y una auditoría de dependencias sin vulnerabilidades.
 
 ## Seguridad y legalidad
@@ -233,7 +233,7 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 - [x] **Sprint 0** · Análisis, revisión legal y backlog
 - [x] **Sprint 1** · Diseño, repositorio, CI, autenticación y despliegue
 - [x] **Sprint 2** · CV, versiones e importación de LinkedIn
-- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes y encaje hechos; faltan el panel y la evaluación)
+- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes, encaje y panel hechos; falta la evaluación)
 - [ ] **Sprint 4** · Preparación de candidaturas y evaluación de la IA
 - [ ] **Sprint 5** · Alertas, estadísticas y sugerencias
 - [ ] **Sprint 6** · Calidad y seguridad

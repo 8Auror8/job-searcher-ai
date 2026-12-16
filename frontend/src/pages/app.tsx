@@ -3,7 +3,7 @@ import { useCurrentUser, useLogout } from '../auth/hooks';
 
 const NAV = [
   { to: '/app', label: 'Inicio', end: true },
-  { to: '/app/jobs', label: 'Ofertas', soon: 'Sprint 3' },
+  { to: '/app/jobs', label: 'Ofertas' },
   { to: '/app/cvs', label: 'Mis CVs' },
   { to: '/app/preferences', label: 'Preferencias' },
   { to: '/app/applications', label: 'Candidaturas', soon: 'Sprint 4' },
@@ -83,7 +83,12 @@ export function DashboardPage() {
             </Link>
             .
           </li>
-          <li>Revisa las ofertas que mejor encajan contigo.</li>
+          <li>
+            <Link className="text-brand-600 underline" to="/app/jobs">
+              Revisa las ofertas que mejor encajan contigo
+            </Link>
+            .
+          </li>
           <li>Prepara tu candidatura con IA y envíala en la web de la oferta.</li>
         </ol>
       </div>

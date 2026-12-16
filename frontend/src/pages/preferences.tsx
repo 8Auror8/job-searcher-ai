@@ -42,9 +42,7 @@ export function PreferencesPage() {
     <section className="max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Preferencias de búsqueda</h1>
-        <p className="text-sm text-slate-600">
-          Las usaremos para buscar ofertas (Sprint 3) y en tus alertas.
-        </p>
+        <p className="text-sm text-slate-600">Las usaremos para buscar ofertas y en tus alertas.</p>
       </div>
       <form
         className="space-y-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200"

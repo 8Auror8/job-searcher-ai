@@ -3,6 +3,7 @@ import { RedirectIfAuthenticated, RequireAuth } from './auth/session';
 import { AppLayout, ComingSoonPage, DashboardPage } from './pages/app';
 import { CvEditorPage } from './pages/cvEditor';
 import { CvsPage } from './pages/cvs';
+import { JobsPage } from './pages/jobs';
 import { PreferencesPage } from './pages/preferences';
 import {
   ForgotPasswordPage,
@@ -46,7 +47,7 @@ export function App() {
         }
       >
         <Route index element={<DashboardPage />} />
-        <Route path="jobs" element={<ComingSoonPage title="Ofertas" />} />
+        <Route path="jobs" element={<JobsPage />} />
         <Route path="cvs" element={<CvsPage />} />
         <Route path="cvs/:id" element={<CvEditorPage />} />
         <Route path="preferences" element={<PreferencesPage />} />

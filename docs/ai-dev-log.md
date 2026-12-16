@@ -156,3 +156,10 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
   - **Lección:** los tests con IA simulada prueban el código, no el prompt. Una sola ejecución real mostró fallos que 162 tests en verde no podían ver.
 - **Resultado:** 162 tests y 95 % de cobertura. Coste por búsqueda: 0,02 $ como máximo.
 - **Pendiente:** probar Voyage con ofertas, panel de ofertas (HU-305) y evaluación (HU-306).
+
+### 16/12/2026 · Sprint 3 · Panel de ofertas
+- **Objetivo:** HU-305 (RF-25 y RF-26).
+- **Qué hizo la IA:** programó la página, sus tests y una demo local con ofertas inventadas e IA simulada, con la que comprobó en el navegador el recorrido completo, en escritorio y en móvil.
+- **Detectado con datos parecidos a los reales:** algunas fuentes listan más de 40 países como ubicación y llenaban la tarjeta; ahora se resume como "Varios países".
+- **Resultado:** 28 tests de frontend.
+- **Pendiente:** evaluación del encaje (HU-306).
