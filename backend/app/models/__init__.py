@@ -5,7 +5,18 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String, Text, Uuid
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -167,6 +178,64 @@ class AiUsage(Base):
     )
 
 
+# ── Sprint 3: job offers ───────────────────────────────────────────────
+
+
+class Job(Base):
+    """A job offer read from an approved source (docs/legal.md). Shared by all users: it is not
+    linked to any of them. Every text field is untrusted third-party data."""
+
+    __tablename__ = "jobs"
+    __table_args__ = (UniqueConstraint("source", "external_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    source: Mapped[str] = mapped_column(String(30))
+    external_id: Mapped[str] = mapped_column(String(200))
+    board: Mapped[str | None] = mapped_column(String(80))  # company slug in Greenhouse/Lever
+    url: Mapped[str] = mapped_column(String(2000))
+    title: Mapped[str] = mapped_column(String(300))
+    company: Mapped[str] = mapped_column(String(300), default="")
+    location: Mapped[str] = mapped_column(String(300), default="")
+    countries: Mapped[list[str]] = mapped_column(JsonType, default=list)
+    remote: Mapped[str] = mapped_column(String(10), default="unknown")
+    description: Mapped[str] = mapped_column(Text, default="")  # plain text, never HTML
+    tags: Mapped[list[str]] = mapped_column(JsonType, default=list)
+    employment_type: Mapped[str | None] = mapped_column(String(60))
+    salary_min: Mapped[float | None] = mapped_column(Float)
+    salary_max: Mapped[float | None] = mapped_column(Float)
+    salary_currency: Mapped[str | None] = mapped_column(String(3))
+    salary_period: Mapped[str | None] = mapped_column(String(10))
+    posted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    fingerprint: Mapped[str | None] = mapped_column(String(64), index=True)
+    duplicate_of_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("jobs.id", ondelete="SET NULL"), index=True
+    )
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class SourceSync(Base):
+    """Last successful fetch of each search or company board, so it isn't repeated too soon."""
+
+    __tablename__ = "source_syncs"
+
+    source: Mapped[str] = mapped_column(String(30), primary_key=True)
+    key: Mapped[str] = mapped_column(String(200), primary_key=True)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    kept: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class SourceQuota(Base):
+    """Lifetime call counter for sources with a hard limit (Adzuna's trial)."""
+
+    __tablename__ = "source_quotas"
+
+    source: Mapped[str] = mapped_column(String(30), primary_key=True)
+    calls: Mapped[int] = mapped_column(Integer, default=0)
+
+
 __all__ = [
     "AiUsage",
     "Base",
@@ -175,9 +244,12 @@ __all__ = [
     "CvOrigin",
     "CvVersion",
     "ExtractionStatus",
+    "Job",
     "OneTimeToken",
     "Preferences",
     "RefreshToken",
+    "SourceQuota",
+    "SourceSync",
     "TokenPurpose",
     "User",
 ]

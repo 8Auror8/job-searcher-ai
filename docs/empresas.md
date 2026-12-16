@@ -2,6 +2,8 @@
 
 > Versión 1.0 · 16/12/2026. Lista inicial para la HU-307 (Sprint 3). El número de ofertas cambia cada día.
 
+La app lee las 16 empresas de la sección 1 desde [`companies.toml`](../backend/app/data/companies.toml). Para añadir una, basta con su nombre, plataforma e identificador.
+
 Greenhouse y Lever se consultan empresa por empresa. Para esta lista se probaron 156 identificadores en sus APIs públicas: 61 de consultoras y 95 de empresas con presencia en España o trabajo remoto.
 
 ## 1. Trabajo remoto o con sede en España (Greenhouse y Lever)

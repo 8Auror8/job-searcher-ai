@@ -61,6 +61,15 @@ class Settings(BaseSettings):
     ai_model_extraction: str = "claude-haiku-5-5"  # ADR-0001: Haiku for high-volume extraction
     ai_daily_calls_per_user: int = 20
 
+    # Job sources (Sprint 3). These two stay off unless switched on, even with a key set:
+    # Adzuna's trial has 25 calls in total; Jooble hasn't confirmed our use (docs/legal.md).
+    adzuna_enabled: bool = False
+    adzuna_app_id: str = ""
+    adzuna_app_key: str = ""
+    adzuna_call_cap: int = Field(default=20, ge=0, le=25)  # keeps 5 calls for the demo
+    jooble_enabled: bool = False
+    jooble_api_key: str = ""
+
     # Email
     resend_api_key: str = ""
     email_from: str = "JobPilot AI <onboarding@resend.dev>"

@@ -2,7 +2,8 @@
 
 > Tu copiloto de búsqueda de empleo: sube tu CV o tu perfil de LinkedIn y la IA encuentra las ofertas que encajan contigo, te explica por qué y te deja cada candidatura preparada a un clic de la oferta original.
 
-![Estado](https://img.shields.io/badge/estado-Sprint%202%20%C2%B7%20CV%20e%20IA-blue)
+[![CI](https://github.com/8Auror8/job-searcher-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/8Auror8/job-searcher-ai/actions/workflows/ci.yml)
+![Estado](https://img.shields.io/badge/estado-Sprint%203%20%C2%B7%20ofertas-blue)
 ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
 Trabajo de Fin de Máster sobre **desarrollo de software con IA**. La IA está **dentro del producto** (análisis del CV, matching, preparación de candidaturas y sugerencias) y **en el proceso de desarrollo** (ver el [registro de desarrollo con IA](docs/ai-dev-log.md)).
@@ -97,7 +98,9 @@ jobpilot-ai/
 │   │   ├── core/           # configuración, seguridad y logging
 │   │   ├── models/         # modelos SQLAlchemy
 │   │   ├── schemas/        # esquemas Pydantic
-│   │   ├── services/       # cv_parser, linkedin_import, matching, job_sources/, application_prep, suggestions, mailer
+│   │   ├── cli/            # comandos: sync_jobs
+│   │   ├── data/           # empresas objetivo
+│   │   ├── services/       # cv_parser, linkedin_import, matching, jobs/, application_prep, suggestions, mailer
 │   │   ├── prompts/        # prompts versionados
 │   │   ├── eval/           # evaluación de la IA
 │   │   ├── repositories/
@@ -115,13 +118,13 @@ jobpilot-ai/
 └── README.md
 ```
 
-> Sprint 2: existen `backend/` (autenticación, CVs, extracción con IA y preferencias), `frontend/` y `docs/`. Las carpetas `eval/` y `e2e/` llegan en los siguientes sprints.
+> Sprint 3, en curso: existen `backend/` (autenticación, CVs, extracción con IA, preferencias y descarga de ofertas en `services/jobs/`), `frontend/` y `docs/`. El panel de ofertas y el matching aún no están hechos. Las carpetas `eval/` y `e2e/` llegan en los siguientes sprints.
 
 ## Instalación y ejecución
 
 **Requisitos:** Python 3.11+ y Node 20+. Docker es opcional.
 
-Sin `ANTHROPIC_API_KEY` la app funciona, pero el perfil del CV se rellena a mano. Con la clave, Claude lo extrae automáticamente. Las claves de Voyage y Adzuna llegan en el Sprint 3. Google OAuth y Resend son opcionales: sin Resend, los emails (por ejemplo, el enlace de verificación) se escriben en el log de la API.
+Sin `ANTHROPIC_API_KEY` la app funciona, pero el perfil del CV se rellena a mano. Con la clave, Claude lo extrae automáticamente. Google OAuth y Resend son opcionales: sin Resend, los emails (por ejemplo, el enlace de verificación) se escriben en el log de la API.
 
 ### Opción A: con Docker
 
@@ -160,6 +163,20 @@ Con cualquiera de las dos opciones:
 - El frontend queda en http://localhost:5173. Vite reenvía `/api` al backend, en el mismo origen que en producción.
 - La documentación OpenAPI está en http://localhost:8000/api/docs.
 
+### Descargar ofertas
+
+Con el entorno virtual activado, desde `backend/`:
+
+```bash
+python -m app.cli.sync_jobs "python developer" "data analyst"
+```
+
+- Consulta seis fuentes que no necesitan clave: Greenhouse, Lever, Jobicy, Himalayas, Arbeitnow y Remote OK.
+- Guarda solo las ofertas en España o en remoto abiertas a España, y marca las repetidas.
+- No repite la misma consulta hasta pasadas 6 o 12 horas, según la fuente.
+- Las empresas consultadas en Greenhouse y Lever están en [`companies.toml`](backend/app/data/companies.toml).
+- **Adzuna y Jooble están desactivadas** aunque tengas sus claves. Se activan con `ADZUNA_ENABLED` y `JOOBLE_ENABLED`; antes, lee [docs/legal.md](docs/legal.md).
+
 ## Testing
 
 | Tipo | Herramienta | Comando |
@@ -171,8 +188,8 @@ Con cualquiera de las dos opciones:
 | End-to-end | Playwright | Sprint 6 |
 | Evaluación de la IA | Script propio | Sprints 3 y 4 |
 
-**Estado actual (Sprint 2):**
-- Backend: 59 tests, 94 % de cobertura.
+**Estado actual (Sprint 3, en curso):**
+- Backend: 117 tests, 94 % de cobertura.
 - Frontend: 18 tests.
 - La CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) exige cobertura ≥ 70 %, que las migraciones funcionen sobre PostgreSQL y una auditoría de dependencias sin vulnerabilidades.
 
@@ -195,7 +212,9 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 | API | Render (Docker) | [`render.yaml`](render.yaml): las migraciones se aplican al arrancar |
 | Frontend | Vercel | [`frontend/vercel.json`](frontend/vercel.json): reenvía `/api/*` a Render (mismo origen, ver [ADR-0004](docs/adr/0004-autenticacion-y-sesion.md)) |
 
-> 🚧 URL pública: pendiente de crear las cuentas en Neon, Render y Vercel.
+**Aplicación desplegada:** https://job-searcher-ai-eight.vercel.app
+
+> La API usa el plan gratuito de Render, que se duerme sin uso: la primera petición puede tardar cerca de un minuto.
 
 ## Documentación
 
@@ -212,9 +231,9 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 ## Hoja de ruta
 
 - [x] **Sprint 0** · Análisis, revisión legal y backlog
-- [x] **Sprint 1** · Diseño, repositorio, CI y autenticación (despliegue pendiente de cuentas)
+- [x] **Sprint 1** · Diseño, repositorio, CI, autenticación y despliegue
 - [x] **Sprint 2** · CV, versiones e importación de LinkedIn
-- [ ] **Sprint 3** · Ofertas y matching
+- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes, normalización y duplicados hechos)
 - [ ] **Sprint 4** · Preparación de candidaturas y evaluación de la IA
 - [ ] **Sprint 5** · Alertas, estadísticas y sugerencias
 - [ ] **Sprint 6** · Calidad y seguridad

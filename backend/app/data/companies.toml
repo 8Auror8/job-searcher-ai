@@ -1,0 +1,21 @@
+# Companies whose public ATS boards we read (HU-307). Checked on 2026-12-16, see docs/empresas.md.
+# To add one: platform ("greenhouse" | "lever") + the identifier in its careers page URL.
+
+company = [
+  { name = "GitLab", platform = "greenhouse", slug = "gitlab" },
+  { name = "Grafana Labs", platform = "greenhouse", slug = "grafanalabs" },
+  { name = "Canonical", platform = "greenhouse", slug = "canonical" },
+  { name = "Typeform", platform = "greenhouse", slug = "typeform" },
+  { name = "Twilio", platform = "greenhouse", slug = "twilio" },
+  { name = "Datadog", platform = "greenhouse", slug = "datadog" },
+  { name = "Fever", platform = "greenhouse", slug = "feverup" },
+  { name = "Elastic", platform = "greenhouse", slug = "elastic" },
+  { name = "SumUp", platform = "greenhouse", slug = "sumup" },
+  { name = "Monzo", platform = "greenhouse", slug = "monzo" },
+  { name = "N26", platform = "greenhouse", slug = "n26" },
+  { name = "Stripe", platform = "greenhouse", slug = "stripe" },
+  { name = "Wallapop", platform = "greenhouse", slug = "wallapop" },
+  { name = "Veeva", platform = "lever", slug = "veeva" },
+  { name = "Superside", platform = "lever", slug = "superside" },
+  { name = "Jobandtalent", platform = "lever", slug = "jobandtalent" },
+]

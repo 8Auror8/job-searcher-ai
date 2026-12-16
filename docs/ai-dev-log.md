@@ -120,3 +120,20 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
 - **Hallazgo:** ninguna gran consultora apareció en Greenhouse ni en Lever, así que su cobertura depende de los agregadores.
 - **Pendiente:** desplegar, y probar la conexión con la base de datos real de Neon.
 - **Primer despliegue en Render (16/12/2026):** falló al arrancar con `No module named 'app'`. Alembic no encontraba el paquete porque en la imagen de producción no está instalado, mientras que en local y en la CI sí (instalación editable). Era un error de la IA desde el Sprint 1, oculto porque la imagen nunca se había ejecutado. Se corrigió en `alembic.ini` y se añadió a la CI un trabajo que construye y arranca la imagen real. **Lección:** tener tests en verde no demuestra que el artefacto que se despliega funcione; hay que ejecutarlo.
+- **Despliegue completado (16/12/2026):** web en Vercel, API en Render y base de datos en Neon. Quien realiza el TFM probó en la web pública el registro, la verificación, el login y la extracción de un CV real con Claude, y confirmó que los datos extraídos eran correctos.
+- **Fallo durante esa prueba:** la primera extracción falló porque la cuenta de Anthropic no tenía saldo. El log solo decía `BadRequestError`, y hubo que reproducir la llamada en local para ver el motivo. Además, la IA indicó un botón de reintento con un nombre y un lugar equivocados. Mejorar el log y la visibilidad del botón queda pendiente.
+
+### 16/12/2026 · Sprint 3 · Fuentes de ofertas, normalización y duplicados
+- **Objetivo:** HU-301 (adaptadores), HU-302 (normalizar y deduplicar) y HU-307 (empresas configurables).
+- **Qué hizo la IA:**
+  - Consultó una respuesta real de cada una de las 6 fuentes abiertas antes de programar, en lugar de fiarse de la documentación o de la memoria.
+  - Escribió 8 adaptadores con la interfaz `JobSource`, el servicio de descarga (caché, cupo, filtro geográfico, cierre y duplicados), la migración y el comando `sync_jobs`.
+  - Programó Adzuna y Jooble con datos inventados. No se ha hecho ninguna llamada real a ninguna de las dos.
+- **Hallazgos al mirar las respuestas reales:**
+  1. Jobicy avisa en su propia respuesta de que el endpoint antiguo está obsoleto. Se usa el nuevo, cuyo filtro por España ya incluye las ofertas abiertas a Europa y a todo el mundo.
+  2. Las condiciones actuales de Jobicy permiten expresamente guardar las ofertas y puntuarlas con IA.
+- **Errores de la IA detectados y corregidos:**
+  1. La migración autogenerada repitió el fallo del Sprint 2 (`Text()` sin importar). Se vio al revisarla, antes de darla por buena.
+  2. Las ofertas retiradas se detectaban comparando horas, y dos descargas muy seguidas podían tener la misma. Los tests pasaban unas veces y otras no. Ahora se comparan identificadores. **Lección:** un test intermitente puede señalar un fallo real; hay que buscar la causa en vez de repetirlo hasta que pase.
+- **Resultado:** 117 tests y 94 % de cobertura. En una prueba real, 843 ofertas abiertas a España en 19 segundos, 24 de ellas repetidas entre fuentes. La segunda ejecución salió entera de la caché.
+- **Pendiente:** embeddings, puntuación con Claude, panel de ofertas y evaluación del matching (HU-303 a HU-306).

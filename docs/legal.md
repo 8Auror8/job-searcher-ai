@@ -13,8 +13,6 @@
 
 ## 2. Revisión de fuentes de ofertas
 
-| Fuente | Acceso | Lo que dicen sus condiciones | Decisión |
-|---|---|---|---|
 *Revisión ampliada el 13/11/2026 con la documentación oficial de cada fuente. Leyenda: ✅ confirmado en fuente oficial · 🟡 utilizable con reservas o pendiente de confirmar · ❌ no utilizable.*
 
 ### 2.1 Agregadores y portales de empleo
@@ -23,9 +21,9 @@
 |---|---|---|---|
 | **Adzuna API** | API key con **25 llamadas de prueba en total**; el acceso completo es de pago (ver 2.4) | Hay dos versiones de las condiciones. La del portal de desarrolladores permite cualquier uso tras un periodo de prueba de 14 días. La del PDF de enero de 2026 solo permite publicar ofertas, publicar estimaciones salariales y la investigación personal o de grado; el uso comercial requiere acuerdo previo. Exige un badge de atribución con enlace y prohíbe contactar con los proveedores de contenido de Adzuna. | ✅ **Usar** (proyecto académico, sin ánimo de lucro) con el badge "Jobs by Adzuna". Pendiente: confirmar el uso académico por email. |
 | **Jooble API** | API key mediante formulario, **una por país** | Plan gratuito: 100 peticiones al día por key y país. Una key pedida en `jooble.org` solo da ofertas de **EE. UU.**; la nuestra se pidió en `es.jooble.org` (España). La página española de la API invita expresamente a "publicar los resultados con ofertas de empleo en tu web con diseño propio", pero las condiciones generales (versión del 07/12/2026) prohíben volver a publicar su contenido sin permiso escrito y acceder con procesos automáticos, y no aclaran si eso afecta a la API. No dicen nada sobre caché, IA ni uso junto a otras fuentes. | 🟡 **Pendiente de confirmación escrita** de Jooble. Mientras tanto, el adaptador se programa con datos inventados y queda desactivado. |
-| **Arbeitnow API** | Pública, sin key | Gratuita y abierta. Se pide enlazar al origen. | ✅ **Usar** con enlace a la oferta original. |
-| **Jobicy API** | Pública, sin key | Permite expresamente agregadores, productos de IA y uso comercial. Obliga a atribuir la fuente, a enlazar a la página original de Jobicy y a no sincronizar más de una vez por hora. | ✅ **Usar.** |
-| **Himalayas API** | Pública; key gratuita opcional | Permite expresamente alimentar buscadores y agentes de IA. Obliga a enlazar al origen, a no modificar el enlace de candidatura y a no pasar las ofertas a otros portales, agregadores ni Google Jobs. Con key: 60 peticiones por minuto. | ✅ **Usar** solo dentro de la app, sin exponer las ofertas a otros sitios. |
+| **Arbeitnow API** | Pública, sin key | Gratuita y abierta. Se pide enlazar al origen y no abusar. Para uso comercial hay que acordar una cuota. | ✅ **Usar** con enlace a la oferta original. |
+| **Jobicy API** | Pública, sin key | Permite expresamente agregadores, uso comercial, guardar los datos sin plazo y analizarlos con IA, incluidas las puntuaciones de encaje (releído el 16/12/2026). Obliga a atribuir la fuente, a enlazar a la página original de Jobicy y a no mostrar como activas las ofertas cerradas. | ✅ **Usar.** |
+| **Himalayas API** | Pública; key gratuita opcional | Permite expresamente alimentar buscadores y agentes de IA. Obliga a enlazar al origen, a no modificar el enlace de candidatura, a retirar las ofertas caducadas y a no pasar las ofertas a otros portales, agregadores ni Google Jobs. Con key: 60 peticiones por minuto. | ✅ **Usar** solo dentro de la app, sin exponer las ofertas a otros sitios. |
 | **RemoteOK API** | Pública, sin key | Obliga a citar a RemoteOK como fuente y a enlazar a cada oferta sin `nofollow`. No se puede usar su logo sin permiso. | ✅ **Usar** con atribución y enlace. |
 | **InfoJobs API** | Registro de app de desarrollador + OAuth2 del candidato | Las condiciones de uso de la API (versión de noviembre de 2012, facilitadas por el usuario) dicen: **✅ inscribir al usuario en ofertas está permitido** si se le pide permiso siempre antes de hacerlo. **❌ Pero prohíben** las "aplicaciones que sean agregadores de ofertas", las que "promocionen servicios de la competencia", las que compitan con el modelo de negocio de InfoJobs y las que tengan como función principal sacar a los candidatos de InfoJobs. Además, almacenar datos de InfoJobs exige el programa de Partners (gestiondatos@infojobs.net). | ❌ **No se puede integrar como una fuente más en un agregador** sin autorización escrita de InfoJobs. Pendiente de la decisión sobre el alcance (ver sección 3.1). |
 | **Remotive API** | Pública, sin key | Según fuentes secundarias: unas 4 consultas al día como máximo, ofertas con 24 h de retraso y prohibición de pasar sus ofertas a terceros. | ❌ **Excluir.** |
@@ -60,6 +58,18 @@ Al registrar la cuenta, Adzuna la deja en "Pending Activation", con **25 llamada
 - **Los resultados se guardan en caché** y la misma búsqueda no se repite.
 - **Ni los tests, ni la CI, ni las alertas diarias llaman a Adzuna.** Los tests usan respuestas inventadas con el mismo formato, porque el repositorio es público y no debe contener ofertas reales.
 - **La app tiene que funcionar sin Adzuna**, con el resto de fuentes.
+
+### 2.5 Cómo se aplican estas reglas en el código (16/12/2026)
+
+| Regla | Dónde se aplica |
+|---|---|
+| Adzuna y Jooble, apagadas aunque haya clave | `ADZUNA_ENABLED` y `JOOBLE_ENABLED`, en `false` por defecto |
+| Tope de 20 llamadas a Adzuna | Tabla `source_quotas`: la llamada se cuenta **antes** de hacerla, y no hay reintentos. El contador es propio de cada base de datos, así que **local y producción no comparten tope**: solo se debe activar en uno de los dos |
+| No repetir consultas | Tabla `source_syncs`: 6 h en agregadores, 12 h en webs de empresa, 24 h en Jooble y 30 días en Adzuna |
+| Sin Adzuna ni Jooble en las alertas | `scheduled=False` en ambas fuentes |
+| Retirar ofertas cerradas o caducadas | `closed_at`: por fecha de caducidad, por desaparecer de la web de la empresa o tras 30 días sin verla |
+| Atribución | `SourceInfo.attribution`, que mostrará el panel (HU-305) |
+| Claves fuera de los logs | Los errores de red se registran sin la URL |
 
 ## 3. Aplicación automática: hallazgo clave
 
@@ -119,7 +129,7 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 - [ ] Escribir a Adzuna para pedir acceso académico gratuito y confirmar que el uso está permitido (hoy: 25 llamadas de prueba).
 - [x] Solicitar la API key de Jooble y revisar sus condiciones (16/12/2026).
 - [ ] Pedir a Jooble que confirme por escrito lo que su página no aclara: guardar resultados en caché, puntuarlos con IA y mostrarlos junto a otras fuentes.
-- [ ] Al programar el adaptador de Jooble: usar `https://es.jooble.org/api/{key}` (su ejemplo usa HTTP sin cifrar) y ocultar la URL en los logs, porque la key va en la ruta.
+- [x] Al programar el adaptador de Jooble (16/12/2026): usar `https://es.jooble.org/api/{key}` (su ejemplo usa HTTP sin cifrar) y ocultar la URL en los logs, porque la key va en la ruta.
 - [ ] Confirmar la autenticación y las condiciones de Recruitee, y si Ashby y Personio admiten la lectura por terceros.
 - [ ] Redactar la política de privacidad y los textos de consentimiento (Sprint 5).
 - [ ] Revisión final de todas las condiciones (Sprint 6).

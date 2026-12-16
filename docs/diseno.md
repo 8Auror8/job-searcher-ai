@@ -26,7 +26,7 @@ flowchart LR
   - → `models/` (ORM)
   - Los esquemas de entrada y salida están en `schemas/` (Pydantic).
 - **Tareas en segundo plano:** una tabla `jobs_queue` en PostgreSQL (`SELECT … FOR UPDATE SKIP LOCKED`), a partir del Sprint 3.
-- **Fuentes de empleo:** patrón *adapter* con la interfaz `JobSource` (Sprint 3).
+- **Fuentes de empleo:** patrón *adapter* con la interfaz `JobSource` (ver 4.4).
 
 ### Estructura del backend
 
@@ -218,6 +218,32 @@ sequenceDiagram
    - Si existe con contraseña y email verificado, se vincula la cuenta.
    - Si no existe, se crea ya verificado.
 4. Se crea la sesión igual que en el login normal y se redirige al panel.
+
+### 4.4 Descarga de ofertas (Sprint 3)
+
+```mermaid
+flowchart LR
+    Q[Puestos buscados] --> T[JobSource.targets]
+    T --> C{¿Consultado<br/>hace poco?}
+    C -->|sí| X[Omitir]
+    C -->|no| K{¿Queda cupo?}
+    K -->|no| X
+    K -->|sí| F[JobSource.fetch]
+    F --> N[JobPosting<br/>validado]
+    N --> E{¿Abierta<br/>a España?}
+    E -->|no| D[Descartar]
+    E -->|sí| G[(jobs)]
+    G --> H[Cerrar caducadas<br/>y marcar repetidas]
+```
+
+- **Un adaptador solo conoce su API.** La caché, el cupo, el filtro y el guardado están en `JobIngestService`.
+- **Aislamiento de fallos:** cada consulta se guarda por separado. Si una fuente falla, las demás siguen y la fallida se reintenta en la siguiente ejecución.
+- **Filtro geográfico:** se guardan las ofertas en España y las remotas cuya región la incluye (Europa, EMEA, todo el mundo o sin restricción). Reduce mucho el volumen, importante con los planes gratuitos.
+- **Repetidas:** se comparan puesto y empresa normalizados. Entre fuentes distintas se muestra una, con preferencia por la web de la empresa. Dentro de una misma fuente se conservan todas, porque suelen ser vacantes de ciudades distintas.
+- **Datos no confiables:** el HTML se convierte en texto plano y solo se aceptan enlaces `https`.
+- **Limitación conocida:** si un agregador resume la ubicación como "Remote" y el país solo figura en el título, la oferta pasa el filtro. La puntuación con IA debe tenerlo en cuenta.
+
+Tablas nuevas: `jobs`, `source_syncs` (última consulta) y `source_quotas` (llamadas gastadas). `JOBS.source` es un texto, no una clave a una tabla `SOURCES`: las fuentes se definen en código. Las empresas están en `backend/app/data/companies.toml`.
 
 ## 5. Pantallas (wireframes de baja fidelidad)
 
