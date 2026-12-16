@@ -61,6 +61,14 @@ class Settings(BaseSettings):
     ai_model_extraction: str = "claude-haiku-5-5"  # ADR-0001: Haiku for high-volume extraction
     ai_daily_calls_per_user: int = 20
 
+    # Matching. Without VOYAGE_API_KEY offers are preselected by keywords instead (ADR-0006).
+    ai_model_matching: str = "claude-haiku-5-5"
+    match_top_n: int = Field(default=20, ge=1, le=50)  # offers scored by Claude per search
+    match_pool_size: int = Field(default=100, ge=1, le=500)  # best ranked, scored over time
+    ai_daily_scores_per_user: int = 60
+    voyage_api_key: str = ""
+    voyage_model: str = "voyage-4-lite"
+
     # Job sources (Sprint 3). These two stay off unless switched on, even with a key set:
     # Adzuna's trial has 25 calls in total; Jooble hasn't confirmed our use (docs/legal.md).
     adzuna_enabled: bool = False

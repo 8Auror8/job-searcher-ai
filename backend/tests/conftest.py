@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -104,6 +105,8 @@ async def session_factory() -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     )
     engine = create_async_engine(TEST_DATABASE_URL, **kwargs)
     async with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     yield async_sessionmaker(engine, expire_on_commit=False)
@@ -146,6 +149,7 @@ async def client(
     app.dependency_overrides[deps.get_mailer] = lambda: mailer
     app.dependency_overrides[deps.get_google_client] = lambda: google
     app.dependency_overrides[deps.get_cv_extractor] = lambda: extractor
+    app.dependency_overrides[deps.get_match_runner] = lambda: None  # tests opt in
     limiter.reset()
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as c:
         yield c

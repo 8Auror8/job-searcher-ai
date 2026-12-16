@@ -5,6 +5,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
     Boolean,
@@ -236,7 +237,82 @@ class SourceQuota(Base):
     calls: Mapped[int] = mapped_column(Integer, default=0)
 
 
+EMBEDDING_DIMENSIONS = 512
+# pgvector on PostgreSQL, JSON elsewhere (SQLite in local dev/tests).
+VectorType = JSON().with_variant(Vector(EMBEDDING_DIMENSIONS), "postgresql")
+
+
+class JobEmbedding(Base):
+    """Vector of an offer, apart from `jobs` to keep its rows light."""
+
+    __tablename__ = "job_embeddings"
+
+    job_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True
+    )
+    model: Mapped[str] = mapped_column(String(60))
+    text_hash: Mapped[str] = mapped_column(String(64))  # re-embed only when the offer changes
+    embedding: Mapped[Any] = mapped_column(VectorType)
+
+
+class MatchState(StrEnum):
+    NEW = "new"
+    SAVED = "saved"
+    DISMISSED = "dismissed"
+
+
+class JobMatch(Base):
+    """Score of one offer for one user. The hashes tell whether it is still up to date."""
+
+    __tablename__ = "job_matches"
+    __table_args__ = (UniqueConstraint("user_id", "job_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    job_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    cv_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("cv_versions.id", ondelete="SET NULL"), index=True
+    )
+    state: Mapped[str] = mapped_column(String(12), default=MatchState.NEW)
+    score: Mapped[int] = mapped_column(Integer)
+    similarity: Mapped[float] = mapped_column(Float)
+    explanation: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+    model: Mapped[str] = mapped_column(String(60))
+    prompt_version: Mapped[str] = mapped_column(String(40))
+    profile_hash: Mapped[str] = mapped_column(String(64))
+    job_hash: Mapped[str] = mapped_column(String(64))
+    scored_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class RunStatus(StrEnum):
+    SEARCHING = "searching"
+    RANKING = "ranking"
+    SCORING = "scoring"
+    DONE = "done"
+    FAILED = "failed"
+
+
+class MatchRun(Base):
+    """One search started by the user, with its progress."""
+
+    __tablename__ = "match_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    status: Mapped[str] = mapped_column(String(12))
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    scored: Mapped[int] = mapped_column(Integer, default=0)
+    failed: Mapped[int] = mapped_column(Integer, default=0)
+    failed_sources: Mapped[list[str]] = mapped_column(JsonType, default=list)
+    error: Mapped[str | None] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 __all__ = [
+    "EMBEDDING_DIMENSIONS",
     "AiUsage",
     "Base",
     "Consent",
@@ -245,9 +321,14 @@ __all__ = [
     "CvVersion",
     "ExtractionStatus",
     "Job",
+    "JobEmbedding",
+    "JobMatch",
+    "MatchRun",
+    "MatchState",
     "OneTimeToken",
     "Preferences",
     "RefreshToken",
+    "RunStatus",
     "SourceQuota",
     "SourceSync",
     "TokenPurpose",

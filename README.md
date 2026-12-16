@@ -76,7 +76,7 @@ La justificación completa está en la [ADR-0001](docs/adr/0001-stack-tecnologic
 │  React SPA   │ ───────► │   FastAPI (API)   │ ───► │ PostgreSQL + pgvector │
 │  (Vercel)    │          │     (Render)      │      │        (Neon)         │
 └──────────────┘          └─────────┬─────────┘      └──────────────────────┘
-                                    │ tareas en segundo plano (cola en BD)
+                                    │ tareas en segundo plano
                ┌────────────────────┼─────────────────────┐
                ▼                    ▼                     ▼
       ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
@@ -118,7 +118,7 @@ jobpilot-ai/
 └── README.md
 ```
 
-> Sprint 3, en curso: existen `backend/` (autenticación, CVs, extracción con IA, preferencias y descarga de ofertas en `services/jobs/`), `frontend/` y `docs/`. El panel de ofertas y el matching aún no están hechos. Las carpetas `eval/` y `e2e/` llegan en los siguientes sprints.
+> Sprint 3, en curso: existen `backend/` (autenticación, CVs, extracción con IA, preferencias, descarga de ofertas en `services/jobs/` y encaje en `services/matching/`), `frontend/` y `docs/`. El encaje funciona por API; el panel de ofertas aún no está hecho. Las carpetas `eval/` y `e2e/` llegan en los siguientes sprints.
 
 ## Instalación y ejecución
 
@@ -189,7 +189,7 @@ python -m app.cli.sync_jobs "python developer" "data analyst"
 | Evaluación de la IA | Script propio | Sprints 3 y 4 |
 
 **Estado actual (Sprint 3, en curso):**
-- Backend: 117 tests, 94 % de cobertura.
+- Backend: 162 tests, 95 % de cobertura.
 - Frontend: 18 tests.
 - La CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) exige cobertura ≥ 70 %, que las migraciones funcionen sobre PostgreSQL y una auditoría de dependencias sin vulnerabilidades.
 
@@ -225,7 +225,7 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 | [docs/seguridad.md](docs/seguridad.md) | OWASP Top 10, modelo de amenazas y gestión de secretos |
 | [docs/legal.md](docs/legal.md) | Revisión de las condiciones de uso de cada fuente y RGPD |
 | [docs/backlog.md](docs/backlog.md) | Calendario, épicas, historias de usuario y definición de terminado |
-| [docs/adr/](docs/adr/) | Registros de decisiones de arquitectura (stack, sin envío automático, sesión, procesamiento del CV) |
+| [docs/adr/](docs/adr/) | Registros de decisiones de arquitectura (stack, sin envío automático, sesión, procesamiento del CV, encaje de ofertas) |
 | [docs/ai-dev-log.md](docs/ai-dev-log.md) | Registro del desarrollo asistido por IA |
 
 ## Hoja de ruta
@@ -233,7 +233,7 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 - [x] **Sprint 0** · Análisis, revisión legal y backlog
 - [x] **Sprint 1** · Diseño, repositorio, CI, autenticación y despliegue
 - [x] **Sprint 2** · CV, versiones e importación de LinkedIn
-- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes, normalización y duplicados hechos)
+- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes y encaje hechos; faltan el panel y la evaluación)
 - [ ] **Sprint 4** · Preparación de candidaturas y evaluación de la IA
 - [ ] **Sprint 5** · Alertas, estadísticas y sugerencias
 - [ ] **Sprint 6** · Calidad y seguridad

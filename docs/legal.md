@@ -106,9 +106,9 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 
 | Aspecto | Medida |
 |---|---|
-| Base jurídica | Consentimiento explícito (art. 6.1.a) al subir el CV o el PDF de LinkedIn y al activar alertas por email. Es granular y revocable. |
+| Base jurídica | Consentimiento explícito (art. 6.1.a) al subir el CV o el PDF de LinkedIn y al activar alertas por email. Es granular y revocable. Queda ligado a la versión de la política: al añadir un proveedor se pide de nuevo. |
 | Datos tratados | Identificación y contacto, CV (formación, experiencia, skills), preferencias, historial de candidaturas. **No** se piden datos de categorías especiales; las preguntas demográficas opcionales de los formularios nunca las rellena la IA. |
-| Minimización | Solo se extrae del CV lo necesario para el matching. Los logs no guardan el contenido del CV. |
+| Minimización | Solo se extrae del CV lo necesario para el matching. Los logs no guardan el contenido del CV. Voyage solo recibe puestos, habilidades y años de experiencia; Anthropic recibe el perfil sin nombre ni contacto al puntuar ofertas ([ADR-0006](adr/0006-encaje-de-ofertas.md)). |
 | Encargados del tratamiento | Anthropic (Claude API), Voyage AI (embeddings), Neon (BD), Render y Vercel (hosting) y Resend (email). Google solo interviene en el login y no recibe datos del CV. Todos se documentan en la política de privacidad, incluidas las transferencias internacionales. |
 | Derechos | Acceso y portabilidad (exportar en JSON), rectificación (perfil editable) y supresión (borrar cuenta, CVs, embeddings y tokens). |
 | Conservación | Los CVs se conservan mientras la cuenta esté activa; las cuentas inactivas se avisan a los 12 meses y se borran a los 13. |
@@ -131,6 +131,7 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 - [ ] Pedir a Jooble que confirme por escrito lo que su página no aclara: guardar resultados en caché, puntuarlos con IA y mostrarlos junto a otras fuentes.
 - [x] Al programar el adaptador de Jooble (16/12/2026): usar `https://es.jooble.org/api/{key}` (su ejemplo usa HTTP sin cifrar) y ocultar la URL en los logs, porque la key va en la ruta.
 - [ ] Confirmar la autenticación y las condiciones de Recruitee, y si Ashby y Personio admiten la lectura por terceros.
+- [ ] Decidir si se desactiva en Voyage el uso de los datos para entrenar (está activado por defecto y desactivarlo exige un método de pago). Mientras tanto, no poner su clave en producción.
 - [ ] Redactar la política de privacidad y los textos de consentimiento (Sprint 5).
 - [ ] Revisión final de todas las condiciones (Sprint 6).
 

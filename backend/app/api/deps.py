@@ -7,15 +7,20 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
-from app.core.db import get_session
+from app.core.db import SessionLocal, get_session
 from app.core.errors import FeatureDisabled, NotAuthenticated
 from app.core.middleware import ACCESS_COOKIE
 from app.core.security import decode_access_token
-from app.models import User
+from app.models import EMBEDDING_DIMENSIONS, User
 from app.services.auth_service import AuthService
 from app.services.cv_extraction import ClaudeCvExtractor, CvExtractor
 from app.services.google_oauth import GoogleClient, GoogleOAuth
+from app.services.jobs.http import JobHttp, build_client
+from app.services.jobs.registry import build_sources
 from app.services.mailer import ConsoleMailer, Mailer, ResendMailer
+from app.services.matching.embeddings import VoyageEmbedder
+from app.services.matching.scoring import ClaudeJobScorer
+from app.services.matching.service import MatchRunner
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -68,3 +73,24 @@ def get_cv_extractor(settings: SettingsDep) -> CvExtractor | None:
     if not settings.ai_enabled:
         return None
     return _build_extractor(settings.anthropic_api_key, settings.ai_model_extraction)
+
+
+_match_runner: MatchRunner | None = None
+
+
+def get_match_runner(settings: SettingsDep) -> MatchRunner | None:
+    """One runner (and its connection pools) for the whole process, built on first use."""
+    global _match_runner
+    if not settings.ai_enabled:
+        return None
+    if _match_runner is None:
+        embedder = (
+            VoyageEmbedder(settings.voyage_api_key, settings.voyage_model, EMBEDDING_DIMENSIONS)
+            if settings.voyage_api_key
+            else None
+        )
+        sources = build_sources(settings, JobHttp(build_client()))
+        _match_runner = MatchRunner(
+            SessionLocal, sources, ClaudeJobScorer(settings), embedder, settings
+        )
+    return _match_runner

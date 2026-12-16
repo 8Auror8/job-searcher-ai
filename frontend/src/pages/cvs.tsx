@@ -96,8 +96,10 @@ function UploadPanel({ mode, onClose }: { mode: Mode; onClose: () => void }) {
           onChange={(e) => setConsent(e.target.checked)}
         />
         <span>
-          Doy mi consentimiento para que JobPilot analice mi CV con IA (Anthropic) y lo use para
-          buscar ofertas. No guardamos el archivo original, solo su texto y el perfil.{' '}
+          Doy mi consentimiento para que JobPilot analice mi CV con IA (Anthropic) y lo compare con
+          ofertas. Para comparar, Voyage AI recibe solo mis puestos, habilidades y años de
+          experiencia, y podría usarlos para entrenar sus modelos. No guardamos el archivo original,
+          solo su texto y el perfil.{' '}
           <Link className="text-brand-600 underline" to="/privacy" target="_blank">
             Más información
           </Link>

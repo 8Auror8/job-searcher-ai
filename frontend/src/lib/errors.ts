@@ -16,6 +16,11 @@ const MESSAGES: Record<string, string> = {
     'No hemos podido leer texto del archivo. Si es un PDF escaneado, sube otra versión o crea el perfil a mano.',
   cv_too_long: 'El documento es demasiado largo para ser un CV (máximo 20 páginas).',
   consent_required: 'Necesitamos tu consentimiento para analizar el CV.',
+  no_cv: 'Primero sube un CV o crea un perfil con tu experiencia y habilidades.',
+  no_roles: 'Indica en tus preferencias qué puestos buscas.',
+  run_in_progress: 'Ya hay una búsqueda en marcha. Espera a que termine.',
+  score_quota_exceeded: 'Has llegado al límite diario de ofertas puntuadas. Vuelve mañana.',
+  match_not_found: 'No hemos encontrado esa oferta.',
   ai_unavailable:
     'La IA no está disponible ahora mismo. Inténtalo más tarde o rellena el perfil a mano.',
   ai_quota_exceeded:

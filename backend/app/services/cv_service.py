@@ -13,8 +13,6 @@ from app.core.db import utcnow
 from app.core.errors import AppError
 from app.models import (
     AiUsage,
-    Consent,
-    ConsentKind,
     CvOrigin,
     CvVersion,
     ExtractionStatus,
@@ -22,6 +20,7 @@ from app.models import (
     User,
 )
 from app.schemas.cv import CvProfile, PreferencesData
+from app.services.consents import ensure_cv_consent
 from app.services.cv_extraction import (
     PROMPT_VERSION,
     AiQuotaExceeded,
@@ -33,17 +32,12 @@ from app.services.documents import extract_text
 
 log = structlog.get_logger()
 
-PRIVACY_POLICY_VERSION = "2026-11"
+FEATURE = "cv_extraction"
 MAX_ACTIVE_VERSIONS = 10
 
 
 class CvNotFound(AppError):
     status_code, code, message = 404, "not_found", "CV not found."
-
-
-class ConsentRequired(AppError):
-    status_code, code = 400, "consent_required"
-    message = "Consent to process your CV is required."
 
 
 class TooManyVersions(AppError):
@@ -85,7 +79,7 @@ class CvService:
     async def create_from_file(
         self, data: bytes, name: str | None, origin: str, consent: bool
     ) -> CvVersion:
-        await self._ensure_consent(consent)
+        await ensure_cv_consent(self.session, self.user.id, consent)
         await self._ensure_capacity()
         text = await anyio.to_thread.run_sync(extract_text, data)
         default_name = "Perfil de LinkedIn" if origin == CvOrigin.LINKEDIN_PDF else "Mi CV"
@@ -191,26 +185,6 @@ class CvService:
 
     # ── Helpers ────────────────────────────────────────────────────────
 
-    async def _ensure_consent(self, consent: bool) -> None:
-        existing = await self.session.scalar(
-            select(Consent.id).where(
-                Consent.user_id == self.user.id,
-                Consent.kind == ConsentKind.CV_PROCESSING,
-                Consent.revoked_at.is_(None),
-            )
-        )
-        if existing:
-            return
-        if not consent:
-            raise ConsentRequired()
-        self.session.add(
-            Consent(
-                user_id=self.user.id,
-                kind=ConsentKind.CV_PROCESSING,
-                policy_version=PRIVACY_POLICY_VERSION,
-            )
-        )
-
     async def _ensure_capacity(self) -> None:
         active = await self.session.scalar(
             select(func.count())
@@ -251,7 +225,11 @@ class CvService:
         count = await self.session.scalar(
             select(func.count())
             .select_from(AiUsage)
-            .where(AiUsage.user_id == self.user.id, AiUsage.created_at >= since)
+            .where(
+                AiUsage.user_id == self.user.id,
+                AiUsage.feature == FEATURE,  # scoring offers has its own limit
+                AiUsage.created_at >= since,
+            )
         )
         return int(count or 0)
 
@@ -273,7 +251,7 @@ class CvService:
             self.session.add(
                 AiUsage(
                     user_id=self.user.id,
-                    feature="cv_extraction",
+                    feature=FEATURE,
                     model=self.extractor.model,
                     success=False,
                 )
@@ -296,7 +274,7 @@ class CvService:
         self.session.add(
             AiUsage(
                 user_id=self.user.id,
-                feature="cv_extraction",
+                feature=FEATURE,
                 model=result.model,
                 input_tokens=result.input_tokens,
                 output_tokens=result.output_tokens,

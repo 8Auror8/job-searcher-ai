@@ -137,3 +137,22 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
   2. Las ofertas retiradas se detectaban comparando horas, y dos descargas muy seguidas podían tener la misma. Los tests pasaban unas veces y otras no. Ahora se comparan identificadores. **Lección:** un test intermitente puede señalar un fallo real; hay que buscar la causa en vez de repetirlo hasta que pase.
 - **Resultado:** 117 tests y 94 % de cobertura. En una prueba real, 843 ofertas abiertas a España en 19 segundos, 24 de ellas repetidas entre fuentes. La segunda ejecución salió entera de la caché.
 - **Pendiente:** embeddings, puntuación con Claude, panel de ofertas y evaluación del matching (HU-303 a HU-306).
+
+### 16/12/2026 · Sprint 3 · Encaje de ofertas con el CV
+- **Objetivo:** HU-303 (preselección con embeddings) y HU-304 (puntuación explicada).
+- **Qué hizo la IA:** diseñó y programó las dos fases, la API, la migración y los tests con proveedores simulados. Después se probó con Claude, un CV inventado y ofertas reales.
+- **Hallazgos:**
+  1. Voyage puede entrenar por defecto con los textos que recibe. Se redujo lo que se le envía a puestos, habilidades y años de experiencia.
+  2. El consentimiento existente solo nombraba a Anthropic, así que no cubría a Voyage. Ahora va ligado a la versión de la política y se pide de nuevo.
+- **Errores de la IA detectados y corregidos:**
+  1. La consulta de similitud fallaba en PostgreSQL, pero todos los tests locales pasaban porque usan SQLite, que sigue otro camino. Se vio al generar a mano el SQL de PostgreSQL, y se añadió un test. **Lección:** cuando el código se bifurca según la base de datos, la cobertura local no prueba la rama de producción.
+  2. La cuota de análisis de CV contaba todas las llamadas a la IA, de modo que puntuar ofertas la habría agotado. Ahora cada función tiene la suya.
+- **Primera ejecución real (Claude puntuó 20 ofertas, dos veces):**
+  1. Los textos suponían el género de la persona («dispuesta», «cómoda») aunque el prompt lo prohibía. En la versión 2 se añadieron ejemplos y no volvió a ocurrir en esa muestra.
+  2. El modelo no sabía la fecha actual y daba por no demostrados los años de experiencia. Ahora la recibe, con la regla para sumar periodos.
+  3. El orden por palabras no reconocía "engineer" como "developer" y ocultaba ofertas buenas: la mejor nota pasó de 70 a 82.
+  4. Detectó una oferta "solo Ucrania" marcada como mundial y le puso 10 puntos.
+  5. Voyage rechazó los vectores por su límite sin método de pago. El sistema alternativo funcionó.
+  - **Lección:** los tests con IA simulada prueban el código, no el prompt. Una sola ejecución real mostró fallos que 162 tests en verde no podían ver.
+- **Resultado:** 162 tests y 95 % de cobertura. Coste por búsqueda: 0,02 $ como máximo.
+- **Pendiente:** probar Voyage con ofertas, panel de ofertas (HU-305) y evaluación (HU-306).

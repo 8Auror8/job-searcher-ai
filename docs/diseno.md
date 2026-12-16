@@ -25,7 +25,7 @@ flowchart LR
   - → `repositories/` (acceso a datos)
   - → `models/` (ORM)
   - Los esquemas de entrada y salida están en `schemas/` (Pydantic).
-- **Tareas en segundo plano:** una tabla `jobs_queue` en PostgreSQL (`SELECT … FOR UPDATE SKIP LOCKED`), a partir del Sprint 3.
+- **Tareas en segundo plano:** `BackgroundTasks` de FastAPI, con el progreso en la tabla `match_runs` ([ADR-0006](adr/0006-encaje-de-ofertas.md)).
 - **Fuentes de empleo:** patrón *adapter* con la interfaz `JobSource` (ver 4.4).
 
 ### Estructura del backend
@@ -163,6 +163,18 @@ Todas estas rutas requieren sesión y filtran por el usuario autenticado. Si alg
 
 **Cambio respecto al ERD:** el perfil se guarda como columna JSON (`cv_versions.profile`) en lugar de en una tabla `cv_profiles` aparte. La relación es 1 a 1, siempre se lee junto a la versión y su forma la valida Pydantic (`CvProfile`). Tablas nuevas: `cv_versions`, `preferences`, `consents` y `ai_usage`.
 
+### API del Sprint 3 (ofertas)
+
+Con sesión y filtradas por usuario, igual que las anteriores.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/jobs/runs` | Busca y puntúa ofertas en segundo plano (202). Errores: `no_cv`, `no_roles`, `consent_required`, `run_in_progress`, `score_quota_exceeded` |
+| GET | `/jobs/runs/latest` | Estado y progreso de la última búsqueda |
+| GET | `/jobs/matches` | Ofertas puntuadas, con filtros `state`, `min_score`, `source`, `remote`, `posted_within_days`, `limit` y `offset` |
+| GET | `/jobs/matches/{id}` | Detalle con la descripción completa |
+| PATCH | `/jobs/matches/{id}` | Marca la oferta como guardada, descartada o nueva |
+
 La documentación interactiva (OpenAPI) se genera sola en `/api/docs` (desactivada en producción).
 
 ## 4. Flujos principales
@@ -244,6 +256,24 @@ flowchart LR
 - **Limitación conocida:** si un agregador resume la ubicación como "Remote" y el país solo figura en el título, la oferta pasa el filtro. La puntuación con IA debe tenerlo en cuenta.
 
 Tablas nuevas: `jobs`, `source_syncs` (última consulta) y `source_quotas` (llamadas gastadas). `JOBS.source` es un texto, no una clave a una tabla `SOURCES`: las fuentes se definen en código. Las empresas están en `backend/app/data/companies.toml`.
+
+### 4.5 Encaje de ofertas (Sprint 3)
+
+```mermaid
+flowchart LR
+    R[POST /jobs/runs] --> S[Descargar ofertas<br/>ver 4.4]
+    S --> F[Filtrar por preferencias,<br/>estado y repetidas]
+    F --> V{¿Voyage<br/>disponible?}
+    V -->|sí| P[Similitud con pgvector]
+    V -->|no| K[Coincidencia de<br/>puesto y habilidades]
+    P --> T[20 mejores sin<br/>puntuación vigente]
+    K --> T
+    T --> C[Claude puntúa<br/>cada oferta]
+    C --> G[Retirar puntos<br/>sin cita literal]
+    G --> M[(job_matches)]
+```
+
+Decisiones, datos enviados y coste en el [ADR-0006](adr/0006-encaje-de-ofertas.md). Tablas nuevas: `job_embeddings` (aparte de `jobs`, para no cargar vectores al listar), `job_matches` y `match_runs`. Los vectores del CV no se guardan.
 
 ## 5. Pantallas (wireframes de baja fidelidad)
 

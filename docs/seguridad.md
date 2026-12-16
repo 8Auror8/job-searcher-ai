@@ -24,6 +24,11 @@
 - Rate limit de 10 subidas por hora y por IP, y cuota de IA de 20 llamadas al día por usuario.
 - Contra la *prompt injection*, el CV va delimitado en `<cv_document>`, se escapa el cierre de la etiqueta y la salida se valida con un esquema. Además, el *grounding* retira los datos que no aparecen en el CV.
 
+### Encaje de ofertas (Sprint 3)
+- **Prompt injection desde una oferta:** el texto va delimitado en `<job_offer>` y se escapa el cierre. El modelo no tiene herramientas y solo puede devolver el esquema. Cada punto necesita una cita literal. Riesgo residual: una oferta manipulada podría inflar su propia nota, pero no acceder a datos ni actuar.
+- **Abuso y coste:** 10 búsquedas por hora y por IP, una activa por usuario, 20 ofertas por búsqueda y 60 puntuaciones al día.
+- **Acceso:** resultados filtrados por `user_id`, con 404 para los de otro usuario y test de autorización.
+
 ## 2. Modelo de amenazas (STRIDE resumido)
 
 | Amenaza | Ejemplo | Mitigación |

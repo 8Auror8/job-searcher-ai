@@ -1,6 +1,7 @@
 """Adapters for the sources approved in docs/legal.md. One class per API."""
 
 from collections.abc import Callable, Iterable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import quote
@@ -377,19 +378,21 @@ class Lever(_CompanyBoards):
 class Adzuna:
     """Trial plan: 25 calls in total (docs/legal.md 2.4), so every call is counted and cached."""
 
+    info = SourceInfo(
+        name="adzuna",
+        label="Adzuna",
+        homepage="https://www.adzuna.es",
+        attribution="Jobs by Adzuna",
+        min_interval=timedelta(days=30),
+        priority=40,
+        call_cap=20,
+        scheduled=False,
+    )
+
     def __init__(self, http: JobHttp, app_id: str, app_key: str, call_cap: int) -> None:
         self.http = http
         self._auth = {"app_id": app_id, "app_key": app_key}
-        self.info = SourceInfo(
-            name="adzuna",
-            label="Adzuna",
-            homepage="https://www.adzuna.es",
-            attribution="Jobs by Adzuna",
-            min_interval=timedelta(days=30),
-            priority=40,
-            call_cap=call_cap,
-            scheduled=False,
-        )
+        self.info = replace(Adzuna.info, call_cap=call_cap)
 
     def targets(self, queries: list[SearchQuery]) -> list[Target]:
         return _search_targets(queries)
@@ -469,3 +472,10 @@ class Jooble:
             employment_type=j.get("type"),
             posted_at=_iso(j.get("updated")),
         )
+
+
+# Includes disabled sources: their stored offers still need attribution.
+SOURCE_INFO: dict[str, SourceInfo] = {
+    cls.info.name: cls.info
+    for cls in (Greenhouse, Lever, Jobicy, Himalayas, Arbeitnow, RemoteOk, Adzuna, Jooble)
+}

@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models import AiUsage, Consent
+from app.services.consents import PRIVACY_POLICY_VERSION
 from tests.conftest import FakeExtractor, FakeMailer, csrf, login, register_and_verify
 from tests.factories import CV_PDF, LINKEDIN_PDF
 
@@ -58,7 +59,7 @@ async def test_upload_extracts_and_grounds_profile(
         usage = (await s.scalars(select(AiUsage))).all()
         consents = (await s.scalars(select(Consent))).all()
     assert len(usage) == 1 and usage[0].input_tokens == 100
-    assert len(consents) == 1 and consents[0].policy_version == "2026-11"
+    assert len(consents) == 1 and consents[0].policy_version == PRIVACY_POLICY_VERSION
 
 
 async def test_consent_is_required_once(client: AsyncClient, mailer: FakeMailer) -> None:
