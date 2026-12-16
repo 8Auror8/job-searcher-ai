@@ -53,6 +53,48 @@ jobs:
       - name: Dependency audit
         run: pip-audit --skip-editable
 
+  # Builds the real production image and starts it like Render does (migrations + server).
+  # The backend job can't catch image-only problems because it uses an editable install.
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: jobpilot
+          POSTGRES_PASSWORD: jobpilot
+          POSTGRES_DB: jobpilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U jobpilot"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build production image
+        run: docker build -t jobpilot-api backend
+      - name: Start it with production settings
+        run: |
+          docker run -d --name api --network host \
+            -e PORT=10000 \
+            -e ENVIRONMENT=production \
+            -e COOKIE_SECURE=true \
+            -e JWT_SECRET="$(openssl rand -base64 32)" \
+            -e FRONTEND_URL=https://example.com \
+            -e DATABASE_URL=postgresql://jobpilot:jobpilot@localhost:5432/jobpilot \
+            -e ANTHROPIC_API_KEY= -e RESEND_API_KEY= \
+            -e GOOGLE_CLIENT_ID= -e GOOGLE_CLIENT_SECRET= -e GOOGLE_REDIRECT_URI= \
+            jobpilot-api
+      - name: API and database respond
+        run: |
+          for _ in $(seq 1 30); do
+            body=$(curl -s http://localhost:10000/api/health || true)
+            echo "$body"
+            if echo "$body" | grep -q '"database":"ok"'; then exit 0; fi
+            sleep 2
+          done
+          docker logs api
+          exit 1
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

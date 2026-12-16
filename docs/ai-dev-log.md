@@ -119,3 +119,4 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
   2. `render.yaml` habría fallado en el primer despliegue: pedía una URL que Neon no da en ese formato y no incluía la clave de Anthropic.
 - **Hallazgo:** ninguna gran consultora apareció en Greenhouse ni en Lever, así que su cobertura depende de los agregadores.
 - **Pendiente:** desplegar, y probar la conexión con la base de datos real de Neon.
+- **Primer despliegue en Render (16/12/2026):** falló al arrancar con `No module named 'app'`. Alembic no encontraba el paquete porque en la imagen de producción no está instalado, mientras que en local y en la CI sí (instalación editable). Era un error de la IA desde el Sprint 1, oculto porque la imagen nunca se había ejecutado. Se corrigió en `alembic.ini` y se añadió a la CI un trabajo que construye y arranca la imagen real. **Lección:** tener tests en verde no demuestra que el artefacto que se despliega funcione; hay que ejecutarlo.
