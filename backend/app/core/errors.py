@@ -47,6 +47,10 @@ class FeatureDisabled(AppError):
     status_code, code, message = 404, "feature_disabled", "This feature is not enabled."
 
 
+class SiteClosed(AppError):
+    status_code, code, message = 503, "site_closed", "The site is closed."
+
+
 def error_body(code: str, message: str, details: Any = None) -> dict[str, Any]:
     body: dict[str, Any] = {"code": code, "message": message}
     if details is not None:

@@ -6,7 +6,12 @@ from app.api.routes import auth, cvs, health, jobs, users
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
-from app.core.middleware import CsrfMiddleware, RequestContextMiddleware, SecurityHeadersMiddleware
+from app.core.middleware import (
+    CsrfMiddleware,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+    SiteClosedMiddleware,
+)
 from app.core.rate_limit import limiter
 
 
@@ -26,6 +31,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Starlette runs the last-added middleware first.
     app.add_middleware(SecurityHeadersMiddleware, production=settings.is_production)
     app.add_middleware(CsrfMiddleware)
+    if settings.site_closed:
+        app.add_middleware(SiteClosedMiddleware)
     app.add_middleware(RequestContextMiddleware)
 
     register_exception_handlers(app)

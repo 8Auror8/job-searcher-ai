@@ -3,6 +3,7 @@ import { ApiError } from '../api/client';
 /** API error codes → messages for the (Spanish) UI. */
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Email o contraseña incorrectos.',
+  site_closed: 'La aplicación está cerrada por ahora. Nadie puede entrar ni registrarse.',
   email_not_verified: 'Tienes que confirmar tu email antes de iniciar sesión.',
   invalid_token: 'El enlace no es válido o ha caducado.',
   rate_limited: 'Demasiados intentos. Espera un minuto y vuelve a probar.',

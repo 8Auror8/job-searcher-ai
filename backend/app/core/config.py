@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     frontend_url: str = "http://localhost:5173"
     database_url: str = "sqlite+aiosqlite:///./jobpilot.db"
+    # A deployed site answers nobody, not even existing sessions, unless this is set to true.
+    public_access: bool = False
 
     # Auth
     jwt_secret: str = Field(default=_DEV_SECRET, min_length=32)
@@ -85,6 +87,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def site_closed(self) -> bool:
+        return self.is_production and not self.public_access
 
     @property
     def ai_enabled(self) -> bool:

@@ -29,6 +29,9 @@
 - **Abuso y coste:** 10 búsquedas por hora y por IP, una activa por usuario, 20 ofertas por búsqueda y 60 puntuaciones al día.
 - **Acceso:** resultados filtrados por `user_id`, con 404 para los de otro usuario y test de autorización.
 
+### Cierre del sitio
+En producción la API está **cerrada por defecto**: responde 503 a todo (acceso, registro y sesiones ya abiertas), salvo a `/api/health`. Se abre con `PUBLIC_ACCESS=true` en Render y se cierra quitando esa variable. El bloqueo está en el servidor, así que también protege las llamadas directas a la API.
+
 ## 2. Modelo de amenazas (STRIDE resumido)
 
 | Amenaza | Ejemplo | Mitigación |

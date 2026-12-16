@@ -214,6 +214,8 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 
 **Aplicación desplegada:** https://job-searcher-ai-eight.vercel.app
 
+> En producción la aplicación está cerrada por defecto y nadie puede entrar. Para abrirla, hay que añadir `PUBLIC_ACCESS=true` a las variables de Render (ver [seguridad](docs/seguridad.md)).
+>
 > La API usa el plan gratuito de Render, que se duerme sin uso: la primera petición puede tardar cerca de un minuto.
 
 ## Documentación

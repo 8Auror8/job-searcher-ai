@@ -10,7 +10,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import Response
 
-from app.core.errors import CsrfFailed, error_body
+from app.core.errors import CsrfFailed, SiteClosed, error_body
 
 log = structlog.get_logger()
 
@@ -40,6 +40,16 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             duration_ms=round((time.perf_counter() - start) * 1000, 1),
         )
         return response
+
+
+class SiteClosedMiddleware(BaseHTTPMiddleware):
+    """Reject every request except the health check, which Render needs to keep the deploy."""
+
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
+        if request.url.path == "/api/health":
+            return await call_next(request)
+        err = SiteClosed()
+        return JSONResponse(error_body(err.code, err.message), status_code=err.status_code)
 
 
 class CsrfMiddleware(BaseHTTPMiddleware):
