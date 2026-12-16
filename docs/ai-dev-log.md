@@ -163,3 +163,12 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
 - **Detectado con datos parecidos a los reales:** algunas fuentes listan más de 40 países como ubicación y llenaban la tarjeta; ahora se resume como "Varios países".
 - **Resultado:** 28 tests de frontend.
 - **Pendiente:** evaluación del encaje (HU-306).
+
+### 16/12/2026 · Sprint 3 · Mejoras visuales: contenido centrado y modo oscuro
+- **Objetivo:** cambios pedidos tras usar la aplicación.
+- **Qué hizo la IA:** centró el contenido desde la plantilla común y añadió el modo oscuro. Los colores son variables CSS con un valor por tema (`src/index.css`), así que los componentes no necesitan clases `dark:`. La elección se guarda en el navegador; sin elección, se sigue la del sistema.
+- **Decisión:** el tema se aplica desde `public/theme.js`, antes de pintar la página y sin relajar la CSP, que no permite scripts en línea.
+- **Detectado al medir el contraste en el navegador:**
+  1. La primera medición dio todo correcto, pero la captura mostró que la página no tenía estilos. El servidor de desarrollo servía una hoja vacía. **Lección:** una medición automática también necesita una comprobación visual.
+  2. El modo claro ya tenía dos textos por debajo de 4,5:1; se corrigieron.
+- **Resultado:** 30 tests de frontend.

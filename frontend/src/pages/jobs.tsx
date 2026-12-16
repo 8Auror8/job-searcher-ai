@@ -240,7 +240,7 @@ export function JobsPage() {
   const firstSearch = active && tab === '' && !filtered;
 
   return (
-    <section className="max-w-4xl space-y-6">
+    <section className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-xl">
           <h1 className="text-2xl font-semibold">Ofertas</h1>

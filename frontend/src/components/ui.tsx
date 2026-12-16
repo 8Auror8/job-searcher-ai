@@ -1,5 +1,6 @@
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { ThemeToggle } from './themeToggle';
 
 export function Button({
   loading,
@@ -96,7 +97,8 @@ export function AuthLayout({
   footer?: ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-12">
+    <main className="relative flex min-h-screen items-center justify-center px-4 py-16">
+      <ThemeToggle className="absolute right-4 top-4" />
       <div className="w-full max-w-md space-y-6">
         <Link to="/" className="block text-center text-xl font-bold text-brand-700">
           JobPilot AI
@@ -130,7 +132,7 @@ export function GoogleButton({ href }: { href: string }) {
 
 export function Divider({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-3 text-xs uppercase text-slate-400">
+    <div className="flex items-center gap-3 text-xs uppercase text-slate-500">
       <span className="h-px flex-1 bg-slate-200" />
       {label}
       <span className="h-px flex-1 bg-slate-200" />

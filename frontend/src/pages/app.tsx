@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useCurrentUser, useLogout } from '../auth/hooks';
+import { ThemeToggle } from '../components/themeToggle';
 
 const NAV = [
   { to: '/app', label: 'Inicio', end: true },
@@ -39,23 +40,24 @@ export function AppLayout() {
               }
             >
               {item.label}
-              {item.soon && <span className="ml-2 text-[10px] text-slate-400">{item.soon}</span>}
+              {item.soon && <span className="ml-2 text-[10px] text-slate-500">{item.soon}</span>}
             </NavLink>
           ))}
         </nav>
       </aside>
-      <div className="flex-1">
-        <header className="flex items-center justify-end gap-3 border-b border-slate-200 bg-white px-6 py-3 text-sm">
-          <span className="text-slate-600">{user?.email}</span>
+      <div className="min-w-0 flex-1">
+        <header className="flex items-center justify-end gap-3 border-b border-slate-200 bg-white px-4 py-3 md:px-6 text-sm">
+          <span className="min-w-0 truncate text-slate-600">{user?.email}</span>
+          <ThemeToggle className="shrink-0" />
           <button
             type="button"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50"
+            className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50"
             onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })}
           >
             Cerrar sesión
           </button>
         </header>
-        <main className="p-6">
+        <main className="mx-auto w-full max-w-4xl p-6">
           <Outlet />
         </main>
       </div>
@@ -66,7 +68,7 @@ export function AppLayout() {
 export function DashboardPage() {
   const { data: user } = useCurrentUser();
   return (
-    <section className="max-w-3xl space-y-4">
+    <section className="space-y-4">
       <h1 className="text-2xl font-semibold">Hola, {user?.email}</h1>
       <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <h2 className="font-semibold">Primeros pasos</h2>

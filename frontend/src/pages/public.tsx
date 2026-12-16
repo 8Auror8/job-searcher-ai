@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
+import { ThemeToggle } from '../components/themeToggle';
 
 export function LandingPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center gap-8 px-6 py-16">
+      <ThemeToggle className="fixed right-4 top-4" />
       <p className="text-sm font-semibold uppercase tracking-wide text-brand-600">JobPilot AI</p>
       <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
         Sube tu CV. La IA encuentra las ofertas que encajan contigo.

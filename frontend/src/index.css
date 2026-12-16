@@ -3,7 +3,81 @@
 @tailwind utilities;
 
 @layer base {
+  /* The light theme uses Tailwind's own values. */
+  :root {
+    color-scheme: light;
+    --surface: 255 255 255;
+    --slate-50: 248 250 252;
+    --slate-100: 241 245 249;
+    --slate-200: 226 232 240;
+    --slate-300: 203 213 225;
+    --slate-400: 148 163 184;
+    --slate-500: 100 116 139;
+    --slate-600: 71 85 105;
+    --slate-700: 51 65 85;
+    --slate-800: 30 41 59;
+    --slate-900: 15 23 42;
+    --brand-50: 238 244 255;
+    --brand-100: 217 230 255;
+    --brand-500: 59 108 246;
+    --brand-ink-600: 40 83 219;
+    --brand-ink-700: 33 67 176;
+    --green-50: 240 253 244;
+    --green-100: 220 252 231;
+    --green-200: 187 247 208;
+    --green-700: 21 128 61;
+    --green-800: 22 101 52;
+    --amber-50: 255 251 235;
+    --amber-800: 146 64 14;
+    --red-50: 254 242 242;
+    --red-200: 254 202 202;
+    --red-500: 239 68 68;
+    --red-600: 220 38 38;
+    --red-700: 185 28 28;
+    --red-800: 153 27 27;
+  }
+
+  /* Dark theme: low shades are backgrounds and borders, high shades are text. */
+  .dark {
+    color-scheme: dark;
+    --surface: 30 41 59;
+    --slate-50: 15 23 42;
+    --slate-100: 51 65 85;
+    --slate-200: 51 65 85;
+    --slate-300: 84 99 122;
+    --slate-400: 148 163 184;
+    --slate-500: 160 174 194;
+    --slate-600: 182 194 212;
+    --slate-700: 203 213 225;
+    --slate-800: 226 232 240;
+    --slate-900: 241 245 249;
+    --brand-50: 35 52 99;
+    --brand-100: 52 74 133;
+    --brand-500: 96 140 255;
+    --brand-ink-600: 147 180 255;
+    --brand-ink-700: 178 202 255;
+    --green-50: 20 56 44;
+    --green-100: 22 74 54;
+    --green-200: 36 98 71;
+    --green-700: 134 239 172;
+    --green-800: 167 243 198;
+    --amber-50: 66 48 16;
+    --amber-800: 252 211 77;
+    --red-50: 72 28 36;
+    --red-200: 130 50 58;
+    --red-500: 248 113 113;
+    --red-600: 252 165 165;
+    --red-700: 252 165 165;
+    --red-800: 254 202 202;
+  }
+
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    @apply bg-white;
+  }
+
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-500 ring-offset-2;
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-slate-50;
   }
 }

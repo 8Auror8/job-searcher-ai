@@ -79,7 +79,7 @@ export function TagInput({
             <button
               type="button"
               aria-label={`Quitar ${value}`}
-              className="text-slate-500 hover:text-red-600"
+              className="text-slate-600 hover:text-red-600"
               onClick={() => onChange(values.filter((v) => v !== value))}
             >
               ×
@@ -446,7 +446,7 @@ export function CvEditorPage() {
   const cv = useQuery({ queryKey: [...CVS_KEY, id], queryFn: () => cvApi.get(id) });
 
   return (
-    <section className="max-w-4xl space-y-6">
+    <section className="space-y-6">
       <Link to="/app/cvs" className="text-sm text-brand-600">
         ← Volver a mis CVs
       </Link>
