@@ -277,19 +277,58 @@ export function ForgotPasswordPage() {
 }
 
 export function ResetPasswordPage() {
+  return (
+    <SetPasswordPage
+      title="Nueva contraseña"
+      missingToken="Falta el enlace de recuperación."
+      success="Contraseña actualizada. Hemos cerrado tus sesiones abiertas por seguridad."
+      submit={authApi.resetPassword}
+    />
+  );
+}
+
+export function AcceptInvitationPage() {
+  return (
+    <SetPasswordPage
+      title="Elige tu contraseña"
+      subtitle="Te han invitado a JobPilot AI. Elige una contraseña para activar tu cuenta."
+      missingToken="Falta el enlace de invitación."
+      success="Contraseña guardada. Tu cuenta ya está activa."
+      submit={authApi.acceptInvitation}
+    />
+  );
+}
+
+function SetPasswordPage({
+  title,
+  subtitle,
+  missingToken,
+  success,
+  submit,
+}: {
+  title: string;
+  subtitle?: string;
+  missingToken: string;
+  success: string;
+  submit: (token: string, password: string) => Promise<unknown>;
+}) {
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const reset = useMutation({ mutationFn: () => authApi.resetPassword(token, password) });
+  const reset = useMutation({ mutationFn: () => submit(token, password) });
   const mismatch = confirm.length > 0 && confirm !== password;
 
   return (
-    <AuthLayout title="Nueva contraseña" footer={<Link to="/login">Volver a iniciar sesión</Link>}>
-      {!token && <Alert kind="error">Falta el enlace de recuperación.</Alert>}
+    <AuthLayout
+      title={title}
+      subtitle={subtitle}
+      footer={<Link to="/login">Volver a iniciar sesión</Link>}
+    >
+      {!token && <Alert kind="error">{missingToken}</Alert>}
       {reset.isSuccess ? (
         <Alert kind="success">
-          Contraseña actualizada. Hemos cerrado tus sesiones abiertas por seguridad.{' '}
+          {success}{' '}
           <Link className="font-semibold underline" to="/login">
             Inicia sesión
           </Link>

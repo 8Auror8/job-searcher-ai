@@ -6,6 +6,7 @@ export interface User {
   is_verified: boolean;
   has_password: boolean;
   google_linked: boolean;
+  role: 'user' | 'admin';
   created_at: string;
 }
 
@@ -31,5 +32,7 @@ export const authApi = {
     api<Message>('/auth/password/forgot', { method: 'POST', ...json({ email }) }),
   resetPassword: (token: string, password: string) =>
     api<Message>('/auth/password/reset', { method: 'POST', ...json({ token, password }) }),
+  acceptInvitation: (token: string, password: string) =>
+    api<Message>('/auth/invitation/accept', { method: 'POST', ...json({ token, password }) }),
   googleLoginUrl: '/api/auth/google/login',
 };

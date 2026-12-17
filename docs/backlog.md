@@ -1,6 +1,8 @@
 # Backlog y planificación
 
-> Sprint 0 · Versión 1.1 · 13/11/2026. Reorientado según la [ADR-0003](adr/0003-sin-envio-automatico.md).
+> Sprint 0 · Versión 1.2 · 17/12/2026. Reorientado según la [ADR-0003](adr/0003-sin-envio-automatico.md).
+> Cambios de la 1.2: «Añadir oferta» a mano (HU-408) y bot de Telegram (HU-504 a HU-506), acordados el 17/12/2026.
+> Cambios de la 1.3: roles y administración de cuentas (épica E10), hechos el 17/12/2026 durante el Sprint 3.
 > Al crear el repositorio en GitHub (Sprint 1), cada historia se convertirá en un *issue* con su etiqueta de épica, dentro de un tablero de GitHub Projects.
 
 ## 1. Calendario (15 semanas)
@@ -39,6 +41,7 @@
 | E7 | Sugerencias del CV | 5 |
 | E8 | Calidad, seguridad y RGPD | 6 (y transversal) |
 | E9 | Documentación y entrega | 7 (y transversal) |
+| E10 | Roles y administración de cuentas | 3 (añadida) |
 
 ## 3. Historias de usuario
 
@@ -110,6 +113,7 @@ Estimación en puntos de historia (1, 2, 3, 5 u 8). La columna RF indica el requ
 | HU-405 | Como candidato, quiero marcar el estado de mis candidaturas y añadir notas | 3 | RF-34 |
 | HU-406 | Como candidato, quiero que me avisen si una oferta guardada ya no está publicada | 2 | RF-35 |
 | HU-407 | Como equipo de desarrollo, quiero ampliar la evaluación de la IA a cartas y respuestas, midiendo los datos inventados, el coste y la latencia | 5 | OE4, RNF-11 |
+| HU-408 | Como candidato, quiero añadir una oferta que he encontrado en otra web (enlace y texto) para que la IA la puntúe y me ayude a preparar la candidatura | 5 | RF-36 |
 
 **Criterios de aceptación de HU-402:**
 - Las preguntas se obtienen de la API de la fuente (Greenhouse `?questions=true`); si la fuente no las da, se ofrece un conjunto de respuestas a preguntas habituales.
@@ -117,12 +121,29 @@ Estimación en puntos de historia (1, 2, 3, 5 u 8). La columna RF indica el requ
 - Las preguntas demográficas o sensibles nunca se responden con IA.
 - La app no envía nada: el usuario copia las respuestas al formulario original.
 
+**Criterios de aceptación de HU-408:**
+- El usuario pega el enlace y el texto de la oferta. La app **nunca abre el enlace** de webs que lo prohíben, como LinkedIn, InfoJobs o Indeed: el texto lo copia el usuario.
+- Si el enlace es de Greenhouse o Lever, basta con el enlace: la oferta se lee de su API pública, que ya usamos (HU-301).
+- No se descargan otras URLs que dé el usuario (riesgo de SSRF, ver [seguridad.md](seguridad.md)).
+- La oferta se guarda solo para ese usuario, se puntúa como las demás y aparece en Candidaturas con el enlace original.
+- El texto pegado es dato no confiable: nunca se trata como instrucciones para la IA.
+
 ### E5 · Alertas (Sprint 5)
 | ID | Historia | Pts | RF |
 |---|---|---|---|
 | HU-501 | Como candidato, quiero crear, editar y pausar alertas | 3 | RF-40 |
 | HU-502 | Como sistema, quiero ejecutar las alertas a diario desde un cron de GitHub Actions contra un endpoint protegido | 5 | RF-41 |
 | HU-503 | Como candidato, quiero recibir un resumen por email y poder darme de baja con un clic | 5 | RF-42 |
+| HU-504 | Como candidato, quiero conectar mi cuenta con un bot de Telegram mediante un código de un solo uso, y poder desconectarla | 3 | RF-47 |
+| HU-505 | Como candidato, quiero enviar una oferta al bot de Telegram y recibir su puntuación, para añadirla sin abrir la web | 3 | RF-47 |
+| HU-506 | Como candidato, quiero recibir el resumen de mis alertas también por Telegram | 2 | RF-48 |
+
+**Criterios de aceptación de HU-504 a HU-506:**
+- Reutilizan la lógica de HU-408: el bot acepta lo mismo que la web (enlace y texto) y aplica las mismas reglas.
+- Solo se aceptan mensajes de Telegram: el webhook comprueba la cabecera secreta que envía Telegram.
+- Un chat solo actúa sobre la cuenta vinculada. Hay un test de autorización y límite de mensajes por usuario.
+- Antes de programarlo, Telegram se añade como proveedor en [legal.md](legal.md) y en la política de privacidad, y se vuelve a pedir el consentimiento.
+- Coste: 0 €. Con el plan gratuito de Render, el primer mensaje tras un rato sin uso puede tardar cerca de un minuto.
 
 ### E6 · Estadísticas (Sprint 5)
 | ID | Historia | Pts | RF |
@@ -146,6 +167,16 @@ Estimación en puntos de historia (1, 2, 3, 5 u 8). La columna RF indica el requ
 | HU-804 | Como candidato, quiero una política de privacidad y textos de consentimiento claros | 2 | RNF-02 |
 | HU-805 | Como equipo de desarrollo, quiero revisar la accesibilidad y el rendimiento | 3 | RNF-04/09 |
 
+### E10 · Roles y administración de cuentas (añadida en el Sprint 3)
+| ID | Historia | Pts | RF |
+|---|---|---|---|
+| HU-1001 | Como admin, quiero un rol de admin concedido solo por configuración, para que nadie pueda hacerse admin desde la web | 3 | RF-07 |
+| HU-1002 | Como admin, quiero ver cuántos usuarios hay y buscar cuentas, sin ver sus CVs ni sus ofertas | 3 | RF-07 |
+| HU-1003 | Como admin, quiero invitar a una persona por email para que elija su propia contraseña | 3 | RF-08 |
+| HU-1004 | Como admin, quiero desactivar, reactivar y eliminar cuentas, con confirmación al eliminar | 3 | RF-08 |
+
+✅ Hechas el 17/12/2026 ([ADR-0007](adr/0007-roles-y-administracion.md)).
+
 ### E9 · Entrega (transversal y Sprint 7)
 | ID | Historia | Pts |
 |---|---|---|
@@ -154,7 +185,7 @@ Estimación en puntos de historia (1, 2, 3, 5 u 8). La columna RF indica el requ
 | HU-903 | Slides (unas 15) y vídeo de demo (3 min) | 5 |
 | HU-904 | Etiquetar la versión v1.0.0 y comprobar el despliegue final | 1 |
 
-**Total aproximado:** unos 209 puntos en 14 semanas de desarrollo, unos 15 por semana. El Sprint 5 es el más cargado y por eso dura 3 semanas. Se mantienen las 15 semanas: las 2 que dejó libres el agente se reparten entre la importación de LinkedIn, la evaluación de la IA y la calidad.
+**Total aproximado:** unos 234 puntos en 14 semanas de desarrollo, unos 17 por semana (13 añadidos en la versión 1.2 y 12 en la 1.3, ya hechos). El Sprint 5 es el más cargado y por eso dura 3 semanas. Se mantienen las 15 semanas: las 2 que dejó libres el agente se reparten entre la importación de LinkedIn, la evaluación de la IA y la calidad.
 
 ## 4. Definición de terminado (DoD)
 
@@ -169,4 +200,4 @@ Una historia está terminada cuando:
 
 ## 5. Plan de recorte (si hay retrasos)
 
-Se recorta en este orden: HU-603 → HU-702 → HU-406 → HU-104 → fuentes 🟡 en HU-301 → HU-805.
+Se recorta en este orden: HU-506 → HU-505 → HU-504 → HU-603 → HU-702 → HU-406 → HU-104 → fuentes 🟡 en HU-301 → HU-805.

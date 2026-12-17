@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     refresh_token_days: int = 7
     verify_email_hours: int = 24
     reset_password_minutes: int = 60
+    invite_hours: int = 72
+    # Comma-separated emails that get the admin role when they sign in (ADR-0007).
+    admin_emails: str = ""
     cookie_secure: bool = False
 
     # Google OAuth
@@ -87,6 +90,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def admin_email_set(self) -> frozenset[str]:
+        return frozenset(e.strip().lower() for e in self.admin_emails.split(",") if e.strip())
 
     @property
     def site_closed(self) -> bool:

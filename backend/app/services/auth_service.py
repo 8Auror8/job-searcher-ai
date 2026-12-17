@@ -18,7 +18,7 @@ from app.core import security
 from app.core.config import Settings
 from app.core.db import as_utc, utcnow
 from app.core.errors import EmailNotVerified, InvalidCredentials, InvalidToken, NotAuthenticated
-from app.models import OneTimeToken, RefreshToken, TokenPurpose, User
+from app.models import OneTimeToken, RefreshToken, TokenPurpose, User, UserRole
 from app.repositories.users import TokenRepository, UserRepository
 from app.services import mailer as mail
 from app.services.google_oauth import GoogleIdentity
@@ -158,6 +158,24 @@ class AuthService:
         await self.tokens.revoke_all_for_user(user.id, utcnow())
         await self.session.commit()
 
+    async def accept_invitation(self, raw_token: str, new_password: str) -> None:
+        record = await self._consume_one_time(raw_token, TokenPurpose.INVITE)
+        user = await self.users.get(record.user_id)
+        if user is None or not user.is_active:
+            raise InvalidToken()
+        user.password_hash = security.hash_password(new_password)
+        user.is_verified = True  # the invitation link proves ownership of the email
+        await self.session.commit()
+
+    async def send_invitation(self, user: User) -> None:
+        """Email a link to choose the first password. The caller commits."""
+        raw = await self._create_one_time(user, TokenPurpose.INVITE)
+        await self.mailer.send(
+            mail.invitation_message(
+                user.email, self._link("/accept-invitation", raw), self.settings.invite_hours
+            )
+        )
+
     # ── Google ─────────────────────────────────────────────────────────
 
     async def login_with_google(
@@ -190,6 +208,9 @@ class AuthService:
     def _issue_session(
         self, user: User, user_agent: str | None, family_id: uuid.UUID | None = None
     ) -> SessionTokens:
+        # The role follows ADMIN_EMAILS at every sign-in and refresh (ADR-0007).
+        is_admin = user.email in self.settings.admin_email_set
+        user.role = UserRole.ADMIN if is_admin else UserRole.USER
         raw_refresh = security.generate_token()
         self.tokens.add_refresh(
             RefreshToken(
@@ -208,11 +229,11 @@ class AuthService:
 
     async def _create_one_time(self, user: User, purpose: TokenPurpose) -> str:
         await self.tokens.delete_unused_one_time(user.id, purpose)
-        lifetime = (
-            timedelta(hours=self.settings.verify_email_hours)
-            if purpose is TokenPurpose.VERIFY_EMAIL
-            else timedelta(minutes=self.settings.reset_password_minutes)
-        )
+        lifetimes = {
+            TokenPurpose.VERIFY_EMAIL: timedelta(hours=self.settings.verify_email_hours),
+            TokenPurpose.INVITE: timedelta(hours=self.settings.invite_hours),
+        }
+        lifetime = lifetimes.get(purpose, timedelta(minutes=self.settings.reset_password_minutes))
         raw = security.generate_token()
         self.tokens.add_one_time(
             OneTimeToken(

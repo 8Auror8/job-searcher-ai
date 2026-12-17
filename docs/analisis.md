@@ -32,6 +32,7 @@ Los grandes modelos de lenguaje (LLM) permiten hoy entender un CV y una oferta c
 - **Enviar candidaturas en nombre del usuario**, ni por formulario ni por email ([ADR-0003](adr/0003-sin-envio-automatico.md)).
 - Leer ofertas de LinkedIn, Indeed, Glassdoor, InfoJobs o Remotive, por sus condiciones de uso ([legal.md](legal.md)).
 - Acceder a LinkedIn: la importación usa solo el PDF que el usuario descarga y sube.
+- Leer automáticamente los emails de alertas de LinkedIn reenviados por el usuario. Queda como trabajo futuro ([legal.md](legal.md), sección 2.6).
 - Saltarse CAPTCHAs, logins o límites de las plataformas.
 - Apps móviles nativas; la web será responsive.
 - Pagos o planes de suscripción.
@@ -44,7 +45,7 @@ Los grandes modelos de lenguaje (LLM) permiten hoy entender un CV y una oferta c
 | **Visitante** | Ve la página de inicio y puede registrarse o iniciar sesión. |
 | **Planificador** (sistema) | Lanza las búsquedas programadas a diario. |
 | **Servicios externos** | Claude API, Voyage AI, APIs de empleo, Google OAuth (solo login) y Resend. |
-| **Administrador** | Gestiona las fuentes activas y la lista de empresas que se consultan en las plataformas de selección, y consulta los logs. Sin interfaz propia en el MVP: se gestiona por configuración. |
+| **Administrador** | Cuenta con el rol `admin`, concedido solo por configuración (`ADMIN_EMAILS`). Desde la sección «Administración» ve cuántos usuarios hay, invita, desactiva y elimina cuentas, sin acceder al contenido de los CVs ni a las ofertas ([ADR-0007](adr/0007-roles-y-administracion.md)). Las fuentes activas y la lista de empresas se siguen gestionando por configuración. |
 
 ## 5. Requisitos funcionales
 
@@ -59,6 +60,8 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 | RF-04 | Recuperación de contraseña por email | S |
 | RF-05 | Exportar mis datos (JSON) y eliminar mi cuenta con todos sus datos | M |
 | RF-06 | Gestionar los consentimientos (tratamiento del CV y alertas por email) | M |
+| RF-07 | Roles `user` y `admin`. El admin ve el número de usuarios y la lista de cuentas, sin acceso al contenido de los CVs | M |
+| RF-08 | El admin invita a usuarios por email, y desactiva, reactiva o elimina cuentas que no sean de administración | M |
 
 ### CV y perfil
 | ID | Requisito | Prioridad |
@@ -90,6 +93,7 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 | RF-33 | Mostrar un **enlace directo a la oferta original** para que el usuario envíe allí la candidatura | M |
 | RF-34 | Seguimiento manual de candidaturas: estados (guardada, aplicada, entrevista, descartada, oferta recibida), fechas y notas | M |
 | RF-35 | Avisar si una oferta guardada ha caducado o ya no está publicada en la fuente | S |
+| RF-36 | Añadir a mano una oferta de cualquier web (enlace y texto pegado por el usuario) para puntuarla y preparar la candidatura, sin que la app abra webs que lo prohíben | M |
 
 ### Alertas, estadísticas y mejora del CV
 | ID | Requisito | Prioridad |
@@ -101,6 +105,8 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 | RF-44 | Estadísticas avanzadas: evolución temporal y comparativa entre versiones del CV | S |
 | RF-45 | Sugerencias de mejora del CV basadas en la demanda real de las ofertas (skills que faltan, palabras clave ATS, redacción y logros sin cuantificar), con la oferta que las justifica | M |
 | RF-46 | Crear una nueva versión del CV aplicando las sugerencias aceptadas | S |
+| RF-47 | Vincular la cuenta con un bot de Telegram y añadir ofertas desde él (las mismas reglas que RF-36) | S |
+| RF-48 | Enviar el resumen de alertas también por Telegram | C |
 
 ## 6. Requisitos no funcionales
 

@@ -37,5 +37,6 @@ export const fakeUser = {
   is_verified: true,
   has_password: true,
   google_linked: false,
+  role: 'user' as const,
   created_at: '2026-11-16T10:00:00Z',
 };

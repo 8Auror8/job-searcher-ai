@@ -6,7 +6,7 @@
 
 | Categoría | Medidas | Estado |
 |---|---|---|
-| **A01 Control de acceso** | Dependencia `current_user` en todas las rutas privadas. Las consultas filtran siempre por `user_id`. Hay tests de autorización (un usuario no ve los datos de otro). | Sprint 1: base ✅. Por recurso: Sprints 2–5 |
+| **A01 Control de acceso** | Dependencia `current_user` en todas las rutas privadas. Las consultas filtran siempre por `user_id`. Hay tests de autorización (un usuario no ve los datos de otro). Rol `admin` solo por configuración y comprobado en el servidor en cada petición; el admin no accede al contenido de los CVs ([ADR-0007](adr/0007-roles-y-administracion.md)). | Sprint 1: base ✅. Por recurso: Sprints 2–5. Roles ✅ |
 | **A02 Fallos criptográficos** | HTTPS en todo el despliegue, argon2id para contraseñas y SHA-256 para los tokens guardados. Los secretos solo están en variables de entorno. | ✅ |
 | **A03 Inyección** | ORM con parámetros enlazados y validación Pydantic de toda entrada. React escapa la salida. Prompt injection: el texto de CVs y ofertas se trata como dato (ver legal.md, sección 5). | ✅ / IA desde Sprint 2 |
 | **A04 Diseño inseguro** | Modelado de amenazas en este documento y aprobación humana de todo lo que genera la IA. La app no actúa en sitios de terceros (ADR-0003). | ✅ |
@@ -28,6 +28,13 @@
 - **Prompt injection desde una oferta:** el texto va delimitado en `<job_offer>` y se escapa el cierre. El modelo no tiene herramientas y solo puede devolver el esquema. Cada punto necesita una cita literal. Riesgo residual: una oferta manipulada podría inflar su propia nota, pero no acceder a datos ni actuar.
 - **Abuso y coste:** 10 búsquedas por hora y por IP, una activa por usuario, 20 ofertas por búsqueda y 60 puntuaciones al día.
 - **Acceso:** resultados filtrados por `user_id`, con 404 para los de otro usuario y test de autorización.
+
+### Administración (17/12/2026)
+- El rol `admin` solo se concede con `ADMIN_EMAILS` en Render. Cada operación comprueba el rol y que el email siga en la lista, así que quitarlo retira el acceso al momento.
+- Un usuario normal recibe 403 en todas las rutas `/admin`; hay un test por ruta.
+- Las invitaciones usan tokens de un solo uso, guardados como hash, válidos 72 horas y separados de los de recuperación de contraseña.
+- Desactivar comprueba `is_active` en cada petición y revoca los refresh tokens, así que el bloqueo es inmediato.
+- Los admins no pueden desactivarse ni borrarse entre sí ni a sí mismos desde la web.
 
 ### Cierre del sitio
 En producción la API está **cerrada por defecto**: responde 503 a todo (acceso, registro y sesiones ya abiertas), salvo a `/api/health`. Se abre con `PUBLIC_ACCESS=true` en Render y se cierra quitando esa variable. El bloqueo está en el servidor, así que también protege las llamadas directas a la API.

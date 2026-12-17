@@ -85,6 +85,17 @@ def account_exists_message(to: str, login_link: str, reset_link: str) -> Email:
     )
 
 
+def invitation_message(to: str, link: str, hours: int) -> Email:
+    return _build(
+        to,
+        "Te han invitado a JobPilot AI",
+        "Se ha creado una cuenta de JobPilot AI con este email. Para empezar, elige tu contraseña.",
+        link,
+        "Elegir contraseña",
+        f"El enlace caduca en {hours} horas. Si no esperabas esta invitación, ignora este mensaje.",
+    )
+
+
 def reset_password_message(to: str, link: str, minutes: int) -> Email:
     return _build(
         to,

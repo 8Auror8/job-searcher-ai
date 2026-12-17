@@ -146,6 +146,16 @@ async def reset_password(
     return MessageOut(message="Password updated. Please sign in again.")
 
 
+@router.post("/invitation/accept")
+@limiter.limit(AUTH_LIMIT)
+async def accept_invitation(
+    request: Request, response: Response, body: ResetPasswordIn, service: AuthServiceDep
+) -> MessageOut:
+    await service.accept_invitation(body.token, body.password)
+    _clear_session_cookies(response)
+    return MessageOut(message="Password set. You can sign in now.")
+
+
 # ── Google ─────────────────────────────────────────────────────────────
 
 GoogleDep = Annotated[GoogleClient, Depends(get_google_client)]

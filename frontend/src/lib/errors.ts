@@ -29,6 +29,9 @@ const MESSAGES: Record<string, string> = {
   too_many_versions: 'Puedes tener hasta 10 versiones activas. Archiva alguna antes de crear otra.',
   no_source_text: 'Esta versión no tiene documento que analizar.',
   not_found: 'No hemos encontrado ese CV.',
+  forbidden: 'No tienes permiso para hacer esto.',
+  admin_protected: 'Las cuentas de administración no se pueden cambiar desde aquí.',
+  email_taken: 'Ya existe una cuenta con ese email.',
 };
 
 const GENERIC = 'Ha ocurrido un error inesperado. Inténtalo de nuevo.';

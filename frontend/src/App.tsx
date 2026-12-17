@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RedirectIfAuthenticated, RequireAuth } from './auth/session';
-import { AppLayout, ComingSoonPage, DashboardPage } from './pages/app';
+import { AdminPage } from './pages/admin';
+import { AppLayout, ComingSoonPage, DashboardPage, RequireAdmin } from './pages/app';
 import { CvEditorPage } from './pages/cvEditor';
 import { CvsPage } from './pages/cvs';
 import { JobsPage } from './pages/jobs';
@@ -10,6 +11,7 @@ import {
   LoginPage,
   RegisterPage,
   ResetPasswordPage,
+  AcceptInvitationPage,
   VerifyEmailPage,
 } from './pages/auth';
 import { LandingPage, NotFoundPage, PrivacyPage } from './pages/public';
@@ -38,6 +40,7 @@ export function App() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
       <Route
         path="/app"
         element={
@@ -54,6 +57,14 @@ export function App() {
         <Route path="applications" element={<ComingSoonPage title="Candidaturas" />} />
         <Route path="alerts" element={<ComingSoonPage title="Alertas" />} />
         <Route path="stats" element={<ComingSoonPage title="Estadísticas" />} />
+        <Route
+          path="admin"
+          element={
+            <RequireAdmin>
+              <AdminPage />
+            </RequireAdmin>
+          }
+        />
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

@@ -16,6 +16,8 @@ services:
         value: "true"
       - key: PUBLIC_ACCESS
         sync: false   # the site stays closed to everyone unless this is true
+      - key: ADMIN_EMAILS
+        sync: false   # comma-separated emails that get the admin role (ADR-0007)
       - key: DATABASE_URL
         sync: false   # Neon connection string, pasted exactly as Neon shows it
       - key: JWT_SECRET

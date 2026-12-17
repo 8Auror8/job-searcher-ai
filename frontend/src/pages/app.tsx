@@ -1,8 +1,16 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useCurrentUser, useLogout } from '../auth/hooks';
 import { ThemeToggle } from '../components/themeToggle';
 
-const NAV = [
+interface NavItem {
+  to: string;
+  label: string;
+  end?: boolean;
+  soon?: string;
+}
+
+const NAV: NavItem[] = [
   { to: '/app', label: 'Inicio', end: true },
   { to: '/app/jobs', label: 'Ofertas' },
   { to: '/app/cvs', label: 'Mis CVs' },
@@ -11,6 +19,15 @@ const NAV = [
   { to: '/app/alerts', label: 'Alertas', soon: 'Sprint 5' },
   { to: '/app/stats', label: 'Estadísticas', soon: 'Sprint 5' },
 ];
+
+const ADMIN_NAV: NavItem = { to: '/app/admin', label: 'Administración' };
+
+/** Hides admin screens from other users. The API enforces the real check (ADR-0007). */
+export function RequireAdmin({ children }: { children: ReactNode }) {
+  const { data: user } = useCurrentUser();
+  if (user?.role !== 'admin') return <Navigate to="/app" replace />;
+  return <>{children}</>;
+}
 
 export function AppLayout() {
   const { data: user } = useCurrentUser();
@@ -26,7 +43,7 @@ export function AppLayout() {
           </Link>
         </div>
         <nav aria-label="Principal" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col">
-          {NAV.map((item) => (
+          {[...NAV, ...(user?.role === 'admin' ? [ADMIN_NAV] : [])].map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

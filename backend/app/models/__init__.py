@@ -24,6 +24,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.db import Base, utcnow
 
 
+class UserRole(StrEnum):
+    USER = "user"
+    ADMIN = "admin"  # granted only through the ADMIN_EMAILS setting (ADR-0007)
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -33,6 +38,7 @@ class User(Base):
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    role: Mapped[str] = mapped_column(String(16), default=UserRole.USER, server_default="user")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -69,6 +75,7 @@ class RefreshToken(Base):
 class TokenPurpose(StrEnum):
     VERIFY_EMAIL = "verify_email"
     RESET_PASSWORD = "reset_password"  # noqa: S105 - not a password
+    INVITE = "invite"  # an admin created the account; the link sets the first password
 
 
 class OneTimeToken(Base):

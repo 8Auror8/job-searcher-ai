@@ -49,6 +49,7 @@ class UserOut(BaseModel):
     is_verified: bool
     has_password: bool
     google_linked: bool
+    role: str
     created_at: datetime
 
 

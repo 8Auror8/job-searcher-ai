@@ -1,0 +1,29 @@
+"""user roles
+
+Revision ID: 5c1e7a2b9d40
+Revises: 3ae650f92c27
+Create Date: 2026-12-17 10:00:00.000000
+"""
+
+from collections.abc import Sequence
+
+import sqlalchemy as sa
+
+from alembic import op
+
+revision: str = "5c1e7a2b9d40"
+down_revision: str | None = "3ae650f92c27"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
+
+
+def upgrade() -> None:
+    with op.batch_alter_table("users") as batch_op:
+        batch_op.add_column(
+            sa.Column("role", sa.String(length=16), server_default="user", nullable=False)
+        )
+
+
+def downgrade() -> None:
+    with op.batch_alter_table("users") as batch_op:
+        batch_op.drop_column("role")

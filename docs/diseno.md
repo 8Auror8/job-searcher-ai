@@ -143,7 +143,7 @@ Todas las rutas cuelgan de `/api`. Los errores siguen un formato único: `{"erro
 | POST | `/auth/password/reset` | — | Cambia la contraseña con un token (1 h) y cierra todas las sesiones |
 | GET | `/auth/google/login` | — | Redirige a Google (OAuth 2.0 + PKCE + `state`) |
 | GET | `/auth/google/callback` | — | Valida `state`, intercambia el código, verifica el `id_token` y crea la sesión |
-| GET | `/users/me` | sesión | Usuario actual |
+| GET | `/users/me` | sesión | Usuario actual, con su rol (`user` o `admin`) |
 
 ### API del Sprint 2 (CVs y preferencias)
 
@@ -174,6 +174,22 @@ Con sesión y filtradas por usuario, igual que las anteriores.
 | GET | `/jobs/matches` | Ofertas puntuadas, con filtros `state`, `min_score`, `source`, `remote`, `posted_within_days`, `limit` y `offset` |
 | GET | `/jobs/matches/{id}` | Detalle con la descripción completa |
 | PATCH | `/jobs/matches/{id}` | Marca la oferta como guardada, descartada o nueva |
+
+### API de administración ([ADR-0007](adr/0007-roles-y-administracion.md))
+
+Todas exigen el rol `admin` y que el email esté en `ADMIN_EMAILS`. Si no, responden 403 `forbidden`.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/admin/stats` | Totales: usuarios, verificados, activos en 30 días, desactivados, invitaciones pendientes y admins |
+| GET | `/admin/users?q=&page=&page_size=` | Cuentas, buscando por email. Sin datos del CV, solo el número de CVs |
+| POST | `/admin/users` | Invita a un email (201). Error `email_taken` si ya existe |
+| POST | `/admin/users/{id}/invitation` | Reenvía la invitación si sigue pendiente |
+| POST | `/admin/users/{id}/deactivate` y `/activate` | Bloquea o devuelve el acceso; al desactivar se cierran sus sesiones |
+| DELETE | `/admin/users/{id}` | Borra la cuenta y todos sus datos (204) |
+| POST | `/auth/invitation/accept` | Público: la persona invitada elige su contraseña con el token (72 h) |
+
+Con una cuenta de admin como destino, o la propia, las tres últimas responden 403 `admin_protected`.
 
 La documentación interactiva (OpenAPI) se genera sola en `/api/docs` (desactivada en producción).
 

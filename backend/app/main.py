@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 
-from app.api.routes import auth, cvs, health, jobs, users
+from app.api.routes import admin, auth, cvs, health, jobs, users
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
@@ -36,7 +36,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
 
     register_exception_handlers(app)
-    for router in (health.router, auth.router, users.router, cvs.router, jobs.router):
+    for router in (
+        health.router,
+        auth.router,
+        users.router,
+        cvs.router,
+        jobs.router,
+        admin.router,
+    ):
         app.include_router(router, prefix="/api")
     return app
 

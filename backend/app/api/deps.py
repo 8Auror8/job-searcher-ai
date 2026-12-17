@@ -8,10 +8,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.db import SessionLocal, get_session
-from app.core.errors import FeatureDisabled, NotAuthenticated
+from app.core.errors import FeatureDisabled, Forbidden, NotAuthenticated
 from app.core.middleware import ACCESS_COOKIE
 from app.core.security import decode_access_token
-from app.models import EMBEDDING_DIMENSIONS, User
+from app.models import EMBEDDING_DIMENSIONS, User, UserRole
 from app.services.auth_service import AuthService
 from app.services.cv_extraction import ClaudeCvExtractor, CvExtractor
 from app.services.google_oauth import GoogleClient, GoogleOAuth
@@ -61,6 +61,16 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_admin_user(user: CurrentUser, settings: SettingsDep) -> User:
+    # Both checks: the stored role, and the setting, so removing an email takes effect at once.
+    if user.role != UserRole.ADMIN or user.email not in settings.admin_email_set:
+        raise Forbidden()
+    return user
+
+
+AdminUser = Annotated[User, Depends(get_admin_user)]
 
 
 @lru_cache

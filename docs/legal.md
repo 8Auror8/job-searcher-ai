@@ -71,6 +71,14 @@ Al registrar la cuenta, Adzuna la deja en "Pending Activation", con **25 llamada
 | Atribución | `SourceInfo.attribution`, que mostrará el panel (HU-305) |
 | Claves fuera de los logs | Los errores de red se registran sin la URL |
 
+### 2.6 Ofertas que aporta el propio usuario (17/12/2026)
+
+| Vía | Análisis | Decisión |
+|---|---|---|
+| **Pegar enlace y texto** (HU-408) | El usuario copia la oferta que ve en su navegador. La app no accede a la web de origen, salvo a las APIs públicas de Greenhouse y Lever, ya aprobadas. | ✅ **Aprobada.** |
+| **Bot de Telegram** (HU-504 a HU-506) | Misma regla que la vía anterior; solo cambia el canal. La API de bots es gratuita. Telegram pasa a tratar mensajes de los usuarios. | 🟡 **Aprobada con condición:** añadir Telegram como proveedor en la sección 4 y en la política de privacidad antes de programarlo. |
+| **Reenviar los emails de alertas de LinkedIn** | La app no entraría en LinkedIn, pero las condiciones de LinkedIn limitan copiar y reutilizar su contenido, y no se han revisado para este caso. Además, esos emails no traen la descripción de la oferta, así que la puntuación sería pobre. | ❌ **Fuera del alcance.** Trabajo futuro, tras revisar las condiciones de LinkedIn. |
+
 ## 3. Aplicación automática: hallazgo clave
 
 > **Decisión final ([ADR-0003](adr/0003-sin-envio-automatico.md), 13/11/2026):** JobPilot **no envía candidaturas en nombre del usuario**. La IA prepara la candidatura y el usuario la envía en la web original. Para LinkedIn solo se usa el PDF que el usuario descarga y sube, porque LinkedIn prohíbe el scraping y lo persigue judicialmente (por ejemplo, la demanda contra Proxycurl, que cerró en julio de 2025). Esta sección se conserva como registro del análisis que llevó a esa decisión.
@@ -110,6 +118,7 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 | Datos tratados | Identificación y contacto, CV (formación, experiencia, skills), preferencias, historial de candidaturas. **No** se piden datos de categorías especiales; las preguntas demográficas opcionales de los formularios nunca las rellena la IA. |
 | Minimización | Solo se extrae del CV lo necesario para el matching. Los logs no guardan el contenido del CV. Voyage solo recibe puestos, habilidades y años de experiencia; Anthropic recibe el perfil sin nombre ni contacto al puntuar ofertas ([ADR-0006](adr/0006-encaje-de-ofertas.md)). |
 | Encargados del tratamiento | Anthropic (Claude API), Voyage AI (embeddings), Neon (BD), Render y Vercel (hosting) y Resend (email). Google solo interviene en el login y no recibe datos del CV. Todos se documentan en la política de privacidad, incluidas las transferencias internacionales. |
+| Acceso de administración | Las cuentas con rol de admin ven email, estado, fechas y número de CVs de cada cuenta, nunca el contenido de los CVs, las preferencias ni las ofertas. Pueden invitar, desactivar y eliminar cuentas; cada acción queda registrada sin datos personales ([ADR-0007](adr/0007-roles-y-administracion.md)). Debe mencionarse en la política de privacidad. |
 | Derechos | Acceso y portabilidad (exportar en JSON), rectificación (perfil editable) y supresión (borrar cuenta, CVs, embeddings y tokens). |
 | Conservación | Los CVs se conservan mientras la cuenta esté activa; las cuentas inactivas se avisan a los 12 meses y se borran a los 13. |
 | Decisiones automatizadas (art. 22) | La IA **recomienda**; la decisión de aplicar es siempre del usuario. La puntuación de encaje va acompañada de una explicación. |
@@ -132,6 +141,7 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 - [x] Al programar el adaptador de Jooble (16/12/2026): usar `https://es.jooble.org/api/{key}` (su ejemplo usa HTTP sin cifrar) y ocultar la URL en los logs, porque la key va en la ruta.
 - [ ] Confirmar la autenticación y las condiciones de Recruitee, y si Ashby y Personio admiten la lectura por terceros.
 - [ ] Decidir si se desactiva en Voyage el uso de los datos para entrenar (está activado por defecto y desactivarlo exige un método de pago). Mientras tanto, no poner su clave en producción.
+- [ ] Antes de HU-504: revisar las condiciones de la API de bots de Telegram y añadir Telegram a los encargados del tratamiento.
 - [ ] Redactar la política de privacidad y los textos de consentimiento (Sprint 5).
 - [ ] Revisión final de todas las condiciones (Sprint 6).
 

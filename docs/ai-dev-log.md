@@ -172,3 +172,15 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
   1. La primera medición dio todo correcto, pero la captura mostró que la página no tenía estilos. El servidor de desarrollo servía una hoja vacía. **Lección:** una medición automática también necesita una comprobación visual.
   2. El modo claro ya tenía dos textos por debajo de 4,5:1; se corrigieron.
 - **Resultado:** 30 tests de frontend.
+
+### 17/12/2026 · Sprint 3 · Roles y administración de cuentas
+- **Objetivo:** roles `user` y `admin`, y una sección para ver, invitar, desactivar y eliminar cuentas ([ADR-0007](adr/0007-roles-y-administracion.md)).
+- **Decisiones de la persona responsable:** el primer admin se concede con `ADMIN_EMAILS`, las altas se hacen por invitación y se añade «Desactivar» además de eliminar.
+- **Qué hizo la IA:** propuso el planteamiento antes de programar, implementó la API, la migración, la pantalla y los tests, y lo probó en el navegador con cuentas inventadas: invitación, aceptación del enlace, desactivación, borrado, modo oscuro y móvil.
+- **Detectado durante el trabajo:**
+  1. Las relaciones borran en cascada en PostgreSQL pero no en SQLite, que usan los tests. El borrado se hizo explícito tabla por tabla para que el test compruebe lo mismo que pasará en producción.
+  2. El token de invitación no debía servir como token de recuperación de contraseña. Hay un test que lo comprueba.
+  3. En el navegador, el aviso de «email ya existente» se quedaba a la vista tras otras acciones; ahora se borra al volver a escribir.
+- **Errores de la IA corregidos:** varios tests fallaron al principio porque cambiaban de usuario sin limpiar las cookies, y la protección CSRF rechazaba el nuevo inicio de sesión. El fallo estaba en los tests, no en la app.
+  4. Al pedir confirmación de cómo se elimina a un admin, la IA vio que el rol guardado solo cambiaba cuando esa persona volvía a entrar: tras quitarla de `ADMIN_EMAILS`, seguía «protegida» y no se podía eliminar. Ahora los roles se ponen de acuerdo con la variable cada vez que se usa la sección, con un test de ese caso. **Lección:** explicar el uso real paso a paso destapó un fallo que los tests no cubrían, porque probaban cada pieza por separado.
+- **Resultado:** 190 tests de backend con un 96 % de cobertura y 35 de frontend.

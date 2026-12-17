@@ -39,6 +39,22 @@ class InvalidToken(AppError):
     status_code, code, message = 400, "invalid_token", "Invalid or expired token."
 
 
+class Forbidden(AppError):
+    status_code, code, message = 403, "forbidden", "You do not have permission to do this."
+
+
+class AdminProtected(AppError):
+    status_code, code, message = 403, "admin_protected", "Admins cannot be changed here."
+
+
+class EmailTaken(AppError):
+    status_code, code, message = 409, "email_taken", "An account with this email already exists."
+
+
+class NotFound(AppError):
+    status_code, code, message = 404, "not_found", "Not found."
+
+
 class CsrfFailed(AppError):
     status_code, code, message = 403, "csrf_failed", "CSRF validation failed."
 

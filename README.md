@@ -45,6 +45,7 @@ Además, te avisa de las ofertas nuevas, te muestra estadísticas de tu búsqued
 | Área | Funcionalidad |
 |---|---|
 | 🔐 Cuenta | Registro con email y contraseña o Google, verificación de email, exportación y borrado de datos (RGPD) |
+| 🛡️ Administración | Roles `user` y `admin`: totales de usuarios, invitaciones por email y desactivación o eliminación de cuentas, sin acceso a los CVs |
 | 📄 CV | Subida de PDF o DOCX, **importación del PDF del perfil de LinkedIn**, extracción con IA, perfil editable y **varias versiones del CV** |
 | 🔎 Ofertas | Adzuna, Arbeitnow, Jobicy, Himalayas, RemoteOK, Greenhouse y Lever (y Jooble, Ashby y Personio cuando se confirmen), con normalización y deduplicación |
 | 🎯 Matching | Preselección semántica (embeddings y pgvector) y puntuación explicada con Claude |
@@ -214,6 +215,8 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 
 **Aplicación desplegada:** https://job-searcher-ai-eight.vercel.app
 
+> **Administración:** para que una cuenta sea admin, añade su email a `ADMIN_EMAILS` en Render (varios, separados por comas) y vuelve a iniciar sesión. Quitar un email de esa variable le retira el rol, pero no borra la cuenta: para eliminar a un admin, primero se quita de `ADMIN_EMAILS` y después se elimina desde «Administración». Ver [ADR-0007](docs/adr/0007-roles-y-administracion.md).
+>
 > En producción la aplicación está cerrada por defecto y nadie puede entrar. Para abrirla, hay que añadir `PUBLIC_ACCESS=true` a las variables de Render (ver [seguridad](docs/seguridad.md)).
 >
 > La API usa el plan gratuito de Render, que se duerme sin uso: la primera petición puede tardar cerca de un minuto.
@@ -235,7 +238,7 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 - [x] **Sprint 0** · Análisis, revisión legal y backlog
 - [x] **Sprint 1** · Diseño, repositorio, CI, autenticación y despliegue
 - [x] **Sprint 2** · CV, versiones e importación de LinkedIn
-- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes, encaje y panel hechos; falta la evaluación)
+- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes, encaje, panel y administración de cuentas hechos; falta la evaluación)
 - [ ] **Sprint 4** · Preparación de candidaturas y evaluación de la IA
 - [ ] **Sprint 5** · Alertas, estadísticas y sugerencias
 - [ ] **Sprint 6** · Calidad y seguridad
