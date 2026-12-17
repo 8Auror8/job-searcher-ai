@@ -70,6 +70,8 @@ export interface Preferences {
   remote: 'any' | 'remote' | 'hybrid' | 'onsite';
   min_salary: number | null;
   sources: string[];
+  spoken_languages: string[];
+  schedule: 'any' | 'full_time' | 'part_time';
 }
 
 export const cvApi = {

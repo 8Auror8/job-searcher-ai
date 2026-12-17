@@ -13,7 +13,7 @@ from datetime import timedelta
 
 import structlog
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import ColumnElement, and_, func, select, type_coerce
+from sqlalchemy import ColumnElement, and_, func, or_, select, type_coerce
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
@@ -257,6 +257,16 @@ async def load_candidates(
     return candidates, roles
 
 
+# Sources write the schedule freely: "Full-time", "full_time", "Jornada completa"…
+FULL_TIME_PATTERNS = ("%full%time%", "%fulltime%", "%completa%", "%tiempo completo%")
+PART_TIME_PATTERNS = ("%part%time%", "%parttime%", "%parcial%", "%media jornada%")
+
+
+def _mentions(patterns: Sequence[str]) -> ColumnElement[bool]:
+    kind = func.lower(Job.employment_type)
+    return or_(*(kind.like(p) for p in patterns))
+
+
 def eligible_jobs(user_id: uuid.UUID, preferences: PreferencesData) -> list[ColumnElement[bool]]:
     """Hard filters applied before spending any AI call."""
     where: list[ColumnElement[bool]] = [
@@ -273,6 +283,11 @@ def eligible_jobs(user_id: uuid.UUID, preferences: PreferencesData) -> list[Colu
     if preferences.remote != "any":
         # "unknown" stays: many offers don't say it, and Claude reads the description.
         where.append(Job.remote.in_([preferences.remote, "unknown"]))
+    if preferences.schedule != "any":
+        # Only hide offers that clearly state the other schedule; unstated ones stay.
+        full, part = _mentions(FULL_TIME_PATTERNS), _mentions(PART_TIME_PATTERNS)
+        other_only = and_(part, ~full) if preferences.schedule == "full_time" else and_(full, ~part)
+        where.append(func.coalesce(other_only, False).is_(False))
     if preferences.min_salary:
         too_low = and_(
             Job.salary_max.is_not(None),

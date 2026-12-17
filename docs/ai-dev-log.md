@@ -200,3 +200,8 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
 - **Petición de la persona responsable:** ver desde la web los errores que antes solo aparecían en la consola de Render, con Administración dividida en «Usuarios» y «Logs».
 - **Qué hizo la IA:** propuso guardar en la base de datos solo los avisos, los errores y las acciones de admin, durante 30 días, con un procesador de `structlog` y sin tocar cada llamada a `log`. Filtra los campos sensibles y de las excepciones guarda solo el tipo. Añadió el endpoint, la pestaña con filtros y paginación, la migración y las pruebas.
 - **Lección:** descartar los campos sensibles en un único punto es más seguro que confiar en que cada `log` del código lo haga bien.
+
+### 17/12/2026 · Sprint 3 · Mis CVs sin botón de LinkedIn y nuevas preferencias
+- **Petición de la persona responsable:** quitar el botón «Importar de LinkedIn», que hacía pensar que la app se conecta a LinkedIn, y añadir a Preferencias los idiomas que habla y la jornada (completa o media).
+- **Qué hizo la IA:** sustituyó el botón por una guía lateral para descargar el perfil en PDF y subirlo, con un aviso claro de que la app no está conectada a LinkedIn. Preguntó qué significaba «idioma» antes de construirlo. Los idiomas se envían a Claude junto al perfil para puntuar; la jornada filtra antes de llamar a la IA y solo oculta las ofertas que indican claramente la otra jornada.
+- **Lección:** un botón que promete más de lo que hace confunde más que su ausencia; y ante un término ambiguo («idioma»), preguntar antes evita construir lo que no se pidió.

@@ -252,6 +252,27 @@ async def test_preferences_filter_before_calling_the_ai(
     }
 
 
+@pytest.mark.parametrize(
+    ("schedule", "hidden"), [("full_time", "Part Python"), ("part_time", "Full Python")]
+)
+async def test_schedule_hides_only_offers_that_state_the_other_one(
+    stack: Stack, schedule: str, hidden: str
+) -> None:
+    await stack.save_cv()
+    stack.source.jobs += [
+        posting("6", title="Part Python", employment_type="Part-time"),
+        posting("7", title="Full Python", employment_type="Jornada completa"),
+        posting("8", title="Both Python", employment_type="Full-time, Part-time"),
+    ]
+    await stack.save_preferences(schedule=schedule)
+    await stack.run()
+    titles = {i["title"] for i in await stack.matches()}
+    shown = {"Part Python", "Full Python", "Both Python"} - {hidden}
+    assert hidden not in titles
+    assert shown <= titles
+    assert "Python Developer" in titles  # offers that do not say it stay
+
+
 async def test_unselected_sources_are_not_called(stack: Stack) -> None:
     await stack.save_cv()
     await stack.save_preferences(sources=["lever"])

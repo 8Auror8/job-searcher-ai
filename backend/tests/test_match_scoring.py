@@ -85,6 +85,13 @@ def test_claude_does_not_receive_contact_details() -> None:
     assert text == candidate_for_scoring(PROFILE, PREFS)  # stable: it is a cache prefix
 
 
+def test_claude_receives_spoken_languages_and_schedule() -> None:
+    prefs = PreferencesData(spoken_languages=["Inglés (C1)"], schedule="part_time")
+    text = candidate_for_scoring(PROFILE, prefs)
+    assert "Inglés (C1)" in text
+    assert '"schedule": "part_time"' in text
+
+
 def test_search_roles_fall_back_to_the_latest_position() -> None:
     assert search_roles(PROFILE, PREFS) == ["Python Developer"]
     assert search_roles(PROFILE, PreferencesData(roles=[" "])) == ["Senior Backend Developer"]

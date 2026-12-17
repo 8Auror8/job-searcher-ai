@@ -54,7 +54,8 @@ def candidate_for_scoring(profile: CvProfile, preferences: PreferencesData) -> s
             exclude={"full_name", "email", "phone", "links"}, exclude_none=True
         ),
         "search_preferences": preferences.model_dump(
-            include={"roles", "locations", "remote", "min_salary"}, exclude_none=True
+            include={"roles", "locations", "remote", "min_salary", "spoken_languages", "schedule"},
+            exclude_none=True,
         ),
     }
     # Deterministic output: it is the cached prefix of every scoring call.

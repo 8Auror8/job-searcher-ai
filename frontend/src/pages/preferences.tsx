@@ -14,6 +14,12 @@ const REMOTE_OPTIONS: { value: Preferences['remote']; label: string }[] = [
   { value: 'onsite', label: 'Presencial' },
 ];
 
+const SCHEDULE_OPTIONS: { value: Preferences['schedule']; label: string }[] = [
+  { value: 'any', label: 'Me da igual' },
+  { value: 'full_time', label: 'Jornada completa (full time)' },
+  { value: 'part_time', label: 'Media jornada (part time)' },
+];
+
 export function PreferencesPage() {
   const qc = useQueryClient();
   const query = useQuery({ queryKey: PREFS_KEY, queryFn: cvApi.getPreferences });
@@ -79,6 +85,41 @@ export function PreferencesPage() {
             ))}
           </select>
         </label>
+        <div className="space-y-1">
+          <label className="block space-y-1">
+            <span className="block text-sm font-medium text-slate-700">Jornada</span>
+            <select
+              className="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              aria-describedby="schedule-hint"
+              value={prefs.schedule}
+              onChange={(e) =>
+                setPrefs({ ...prefs, schedule: e.target.value as Preferences['schedule'] })
+              }
+            >
+              {SCHEDULE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p id="schedule-hint" className="text-xs text-slate-600">
+            Ocultamos las ofertas que indican claramente la otra jornada. Las que no lo dicen se
+            siguen mostrando.
+          </p>
+        </div>
+        <div className="space-y-1">
+          <TagInput
+            label="Idiomas que hablas"
+            values={prefs.spoken_languages}
+            onChange={(spoken_languages) => setPrefs({ ...prefs, spoken_languages })}
+            placeholder="Ej.: Inglés (B2)"
+          />
+          <p className="text-xs text-slate-600">
+            Añade el nivel si quieres. La IA lo tendrá en cuenta, junto a los idiomas de tu CV, al
+            puntuar las ofertas que piden un idioma.
+          </p>
+        </div>
         <TextField
           label="Salario mínimo anual (€)"
           type="number"

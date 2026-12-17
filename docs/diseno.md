@@ -159,7 +159,7 @@ Todas estas rutas requieren sesión y filtran por el usuario autenticado. Si alg
 | PUT | `/cvs/{id}/profile` | Guarda el perfil editado por el usuario |
 | POST | `/cvs/{id}/extract` | Vuelve a analizar con IA (con cuota diaria) |
 | DELETE | `/cvs/{id}` | Borra la versión; si era la principal, otra pasa a serlo |
-| GET/PUT | `/preferences` | Preferencias de búsqueda (puestos, ubicaciones, modalidad, salario, fuentes) |
+| GET/PUT | `/preferences` | Preferencias de búsqueda (puestos, ubicaciones, modalidad, jornada, idiomas, salario, fuentes) |
 
 **Cambio respecto al ERD:** el perfil se guarda como columna JSON (`cv_versions.profile`) en lugar de en una tabla `cv_profiles` aparte. La relación es 1 a 1, siempre se lee junto a la versión y su forma la valida Pydantic (`CvProfile`). Tablas nuevas: `cv_versions`, `preferences`, `consents` y `ai_usage`. En el Sprint 3 se añade `log_events` (nivel, evento, `request_id` y detalles JSON sin datos personales), que se vacía a los 30 días.
 

@@ -212,9 +212,12 @@ async def test_preferences_roundtrip(client: AsyncClient, mailer: FakeMailer) ->
         "remote": "hybrid",
         "min_salary": 40000,
         "sources": ["adzuna", "greenhouse"],
+        "spoken_languages": ["Español", "Inglés (B2)"],
+        "schedule": "full_time",
     }
     resp = await client.put("/api/preferences", json=prefs, headers=csrf(client))
     assert resp.status_code == 200
     assert (await client.get("/api/preferences")).json() == prefs
-    invalid = await client.put("/api/preferences", json={"remote": "moon"}, headers=csrf(client))
-    assert invalid.status_code == 422
+    for invalid in ({"remote": "moon"}, {"schedule": "weekends"}, {"spoken_languages": ["x"] * 11}):
+        resp = await client.put("/api/preferences", json=invalid, headers=csrf(client))
+        assert resp.status_code == 422, invalid

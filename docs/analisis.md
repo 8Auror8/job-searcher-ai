@@ -71,7 +71,7 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 | RF-11 | Extraer con IA un perfil estructurado: datos de contacto, resumen, experiencia, formación, skills, idiomas, ubicación y años de experiencia | M |
 | RF-12 | Revisar y editar el perfil extraído | M |
 | RF-13 | Gestionar **varias versiones del CV**: crear, renombrar, marcar como principal y archivar | M |
-| RF-14 | Definir preferencias de búsqueda: puestos, ubicaciones, modalidad, salario mínimo y fuentes | M |
+| RF-14 | Definir preferencias de búsqueda: puestos, ubicaciones, modalidad, jornada (completa o media), idiomas que habla, salario mínimo y fuentes | M |
 | RF-15 | **Importar el perfil de LinkedIn** subiendo el PDF que genera LinkedIn ("Más → Guardar en PDF") y crear con él una versión del CV | M |
 
 ### Ofertas y matching

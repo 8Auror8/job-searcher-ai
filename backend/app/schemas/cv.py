@@ -7,9 +7,9 @@ and nullable so the model can say "not in the CV" explicitly instead of inventin
 
 import uuid
 from datetime import datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 # ── Profile (shared by AI output and user edits) ───────────────────────
 
@@ -132,3 +132,8 @@ class PreferencesData(BaseModel):
     remote: Literal["any", "remote", "hybrid", "onsite"] = "any"
     min_salary: int | None = Field(default=None, ge=0, le=1_000_000)
     sources: list[str] = Field(default_factory=list, max_length=20)
+    # Languages the candidate says they speak, on top of those in the CV. Claude reads them.
+    spoken_languages: list[
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=60)]
+    ] = Field(default_factory=list, max_length=10)
+    schedule: Literal["any", "full_time", "part_time"] = "any"
