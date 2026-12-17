@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { apiError, fakeUser, mockApi, renderWithProviders } from '../test/utils';
@@ -50,5 +51,24 @@ describe('home and menu', () => {
     renderWithProviders(<App />, { route: '/app' });
     const adminNav = await screen.findByRole('navigation', { name: 'Principal' });
     expect(await within(adminNav).findByRole('button', { name: 'Administración' })).toBeVisible();
+  });
+
+  it('moves the selection to Administración when an admin chooses it', async () => {
+    signedInAs({ ...fakeUser, role: 'admin' });
+    renderWithProviders(<App />, { route: '/app/preferences' });
+    const nav = await screen.findByRole('navigation', { name: 'Principal' });
+    const preferences = within(nav).getByRole('link', { name: 'Preferencias' });
+    expect(preferences).toHaveAttribute('aria-current', 'page');
+
+    const admin = await within(nav).findByRole('button', { name: 'Administración' });
+    await userEvent.click(admin);
+
+    expect(preferences).not.toHaveAttribute('aria-current');
+    expect(admin).toHaveAttribute('aria-current', 'page');
+    expect(admin).toHaveAttribute('aria-expanded', 'true');
+    expect(within(nav).getByRole('link', { name: 'Usuarios' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
   });
 });

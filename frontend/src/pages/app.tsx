@@ -30,25 +30,48 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'bg-brand-50 font-semibold text-brand-700' : 'text-slate-700 hover:bg-slate-100'
   }`;
 
-/** «Administración» opens to show its sections; the chosen one fills the right panel. */
+const adminChildClass = ({ isActive }: { isActive: boolean }) =>
+  `block whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${
+    isActive
+      ? 'bg-white font-semibold text-brand-700 shadow-sm ring-1 ring-slate-200'
+      : 'text-slate-700 hover:bg-white/60'
+  }`;
+
+/**
+ * «Administración» sits in its own slate block so admins can tell it apart. Choosing it opens the
+ * first section and takes the selection, like any other item; inside it, the button folds the list.
+ */
 function AdminNavGroup() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const inside = pathname.startsWith('/app/admin');
   const [open, setOpen] = useState(inside);
   useEffect(() => {
     if (inside) setOpen(true);
   }, [inside]);
 
+  const choose = () => {
+    if (inside) {
+      setOpen((o) => !o);
+    } else {
+      setOpen(true);
+      navigate('/app/admin');
+    }
+  };
+
   return (
-    <div className="flex gap-1 rounded-xl bg-amber-50 p-1 ring-1 ring-amber-800/20 md:mt-3 md:flex-col">
+    <div className="flex gap-1 rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200 md:mt-3 md:flex-col">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="admin-nav"
-        onClick={() => setOpen((o) => !o)}
+        aria-current={inside ? 'page' : undefined}
+        onClick={choose}
         className={`flex items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm ${
-          inside ? 'font-semibold' : 'font-medium'
-        } text-amber-800 hover:bg-amber-800/10`}
+          inside
+            ? 'bg-brand-50 font-semibold text-brand-700'
+            : 'font-medium text-slate-700 hover:bg-slate-200'
+        }`}
       >
         <span className="flex items-center gap-2">
           <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 shrink-0">
@@ -70,9 +93,9 @@ function AdminNavGroup() {
         </svg>
       </button>
       {open && (
-        <div id="admin-nav" className="flex gap-1 md:flex-col md:pl-4">
+        <div id="admin-nav" className="flex gap-1 md:flex-col md:pl-6">
           {ADMIN_NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} className={navClass}>
+            <NavLink key={item.to} to={item.to} className={adminChildClass}>
               {item.label}
             </NavLink>
           ))}
