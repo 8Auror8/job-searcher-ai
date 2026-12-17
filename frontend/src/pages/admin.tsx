@@ -1,6 +1,13 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
-import { ADMIN_PAGE_SIZE, adminApi, type AdminStats, type AdminUser } from '../api/admin';
+import { Outlet, useLocation } from 'react-router-dom';
+import {
+  ADMIN_PAGE_SIZE,
+  adminApi,
+  type AdminStats,
+  type AdminUser,
+  type InvitedUser,
+} from '../api/admin';
 import { Alert } from '../components/ui';
 import { errorMessage } from '../lib/errors';
 
@@ -16,7 +23,7 @@ const STATS: { key: keyof AdminStats; label: string }[] = [
 const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short' });
 const formatDate = (value: string | null) => (value ? dateFormat.format(new Date(value)) : '—');
 
-const smallButton =
+export const smallButton =
   'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-60';
 
 function useDebounced(value: string, ms = 300) {
@@ -28,12 +35,42 @@ function useDebounced(value: string, ms = 300) {
   return debounced;
 }
 
-export function AdminPage() {
+const SECTIONS = {
+  users: {
+    title: 'Usuarios',
+    intro:
+      'Gestiona las cuentas. Por protección de datos, desde aquí no se ven los CVs ni las ofertas de nadie.',
+  },
+  logs: {
+    title: 'Logs',
+    intro: 'Avisos, errores y acciones de admin de la aplicación, del más reciente al más antiguo.',
+  },
+};
+
+/** Admin section header; the sidebar chooses which section fills the panel. */
+export function AdminLayout() {
+  const { pathname } = useLocation();
+  const section = SECTIONS[pathname.endsWith('/logs') ? 'logs' : 'users'];
+  return (
+    <section className="space-y-6">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+          Administración
+        </p>
+        <h1 className="text-2xl font-semibold">{section.title}</h1>
+        <p className="text-sm text-slate-600">{section.intro}</p>
+      </div>
+      <Outlet />
+    </section>
+  );
+}
+
+export function AdminUsersPage() {
   const qc = useQueryClient();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const query = useDebounced(search.trim());
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: 'success' | 'info'; text: string } | null>(null);
 
   const stats = useQuery({ queryKey: ['admin', 'stats'], queryFn: adminApi.stats });
   const users = useQuery({
@@ -44,8 +81,8 @@ export function AdminPage() {
 
   useEffect(() => setPage(1), [query]);
 
-  const refresh = (message: string) => {
-    setNotice(message);
+  const refresh = (text: string, kind: 'success' | 'info' = 'success') => {
+    setNotice({ kind, text });
     void qc.invalidateQueries({ queryKey: ['admin'] });
   };
 
@@ -54,15 +91,7 @@ export function AdminPage() {
   const last = Math.min(page * ADMIN_PAGE_SIZE, total);
 
   return (
-    <section className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Administración</h1>
-        <p className="text-sm text-slate-600">
-          Gestiona las cuentas. Por protección de datos, desde aquí no se ven los CVs ni las ofertas
-          de nadie.
-        </p>
-      </div>
-
+    <div className="space-y-6">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {STATS.map(({ key, label }) => (
           <div key={key} className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
@@ -72,9 +101,18 @@ export function AdminPage() {
         ))}
       </dl>
 
-      <InviteForm onInvited={(email) => refresh(`Invitación enviada a ${email}.`)} />
+      <InviteForm
+        onInvited={(user) =>
+          user.email_sent
+            ? refresh(`Invitación enviada a ${user.email}.`)
+            : refresh(
+                `Se ha creado la cuenta de ${user.email}, pero no se ha podido enviar el email. Prueba más tarde con «Reenviar invitación».`,
+                'info',
+              )
+        }
+      />
 
-      {notice && <Alert kind="success">{notice}</Alert>}
+      {notice && <Alert kind={notice.kind}>{notice.text}</Alert>}
 
       <div className="space-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -132,17 +170,17 @@ export function AdminPage() {
           </nav>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
-function InviteForm({ onInvited }: { onInvited: (email: string) => void }) {
+function InviteForm({ onInvited }: { onInvited: (user: InvitedUser) => void }) {
   const [email, setEmail] = useState('');
   const invite = useMutation({
     mutationFn: () => adminApi.invite(email.trim()),
     onSuccess: (user) => {
       setEmail('');
-      onInvited(user.email);
+      onInvited(user);
     },
   });
   const submit = (e: FormEvent) => {
@@ -191,7 +229,7 @@ function InviteForm({ onInvited }: { onInvited: (email: string) => void }) {
   );
 }
 
-function Badge({
+export function Badge({
   tone,
   children,
 }: {

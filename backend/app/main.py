@@ -4,6 +4,7 @@ from fastapi import FastAPI
 
 from app.api.routes import admin, auth, cvs, health, jobs, users
 from app.core.config import Settings, get_settings
+from app.core.db import SessionLocal
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import (
@@ -27,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     app.state.limiter = limiter
+    app.state.event_sessions = SessionLocal  # where captured log events are written
 
     # Starlette runs the last-added middleware first.
     app.add_middleware(SecurityHeadersMiddleware, production=settings.is_production)

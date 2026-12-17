@@ -1,4 +1,8 @@
-"""Outgoing email. Resend in production; logs in development; captured in tests."""
+"""Outgoing email. Resend in production; logs in development; captured in tests.
+
+Sending never raises: a failed send is logged and reported as False, so a
+provider outage or quota limit cannot break sign-up, password reset or invites.
+"""
 
 from dataclasses import dataclass
 from html import escape
@@ -19,14 +23,17 @@ class Email:
 
 
 class Mailer(Protocol):
-    async def send(self, email: Email) -> None: ...
+    async def send(self, email: Email) -> bool:
+        """Return True when the provider accepted the email."""
+        ...
 
 
 class ConsoleMailer:
     """Development only: prints the email (including links) to the API logs."""
 
-    async def send(self, email: Email) -> None:
+    async def send(self, email: Email) -> bool:
         log.info("email_dev_output", to=email.to, subject=email.subject, text=email.text)
+        return True
 
 
 class ResendMailer:
@@ -34,22 +41,28 @@ class ResendMailer:
         self.api_key = api_key
         self.sender = sender
 
-    async def send(self, email: Email) -> None:
-        async with httpx.AsyncClient(timeout=10) as client:
-            resp = await client.post(
-                "https://api.resend.com/emails",
-                headers={"Authorization": f"Bearer {self.api_key}"},
-                json={
-                    "from": self.sender,
-                    "to": [email.to],
-                    "subject": email.subject,
-                    "text": email.text,
-                    "html": email.html,
-                },
-            )
+    async def send(self, email: Email) -> bool:
+        try:
+            async with httpx.AsyncClient(timeout=10) as client:
+                resp = await client.post(
+                    "https://api.resend.com/emails",
+                    headers={"Authorization": f"Bearer {self.api_key}"},
+                    json={
+                        "from": self.sender,
+                        "to": [email.to],
+                        "subject": email.subject,
+                        "text": email.text,
+                        "html": email.html,
+                    },
+                )
+        except httpx.HTTPError as exc:
+            # No address or content in the log: only what helps diagnose the outage.
+            log.error("email_send_failed", error=type(exc).__name__, subject=email.subject)
+            return False
         if resp.status_code >= 400:
-            log.error("email_send_failed", status=resp.status_code)
-            resp.raise_for_status()
+            log.error("email_send_failed", status=resp.status_code, subject=email.subject)
+            return False
+        return True
 
 
 def _build(to: str, subject: str, intro: str, link: str, cta: str, outro: str) -> Email:

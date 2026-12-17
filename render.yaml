@@ -23,7 +23,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: FRONTEND_URL
-        sync: false   # https://<your-app>.vercel.app
+        sync: false   # public web address, e.g. https://www.onejobhub.com
       - key: ANTHROPIC_API_KEY
         sync: false   # a separate key from the local one, with its own spend limit
       - key: GOOGLE_CLIENT_ID
@@ -31,8 +31,8 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_REDIRECT_URI
-        sync: false   # https://<your-app>.vercel.app/api/auth/google/callback
+        sync: false   # https://www.onejobhub.com/api/auth/google/callback
       - key: RESEND_API_KEY
         sync: false   # optional: when empty, emails are written to the service logs
       - key: EMAIL_FROM
-        value: OneJobHub <onboarding@resend.dev>
+        value: OneJobHub <no-reply@onejobhub.com>   # needs the domain verified in Resend

@@ -18,6 +18,7 @@ from sqlalchemy.pool import StaticPool
 os.environ.setdefault("ENVIRONMENT", "test")
 
 from app.api import deps
+from app.core import event_log
 from app.core.config import Settings, get_settings
 from app.core.db import get_session
 from app.core.rate_limit import limiter
@@ -39,9 +40,13 @@ PASSWORD = "correct horse battery"
 @dataclass
 class FakeMailer:
     sent: list[Email] = field(default_factory=list)
+    fail: bool = False  # simulate a provider outage or quota limit
 
-    async def send(self, email: Email) -> None:
+    async def send(self, email: Email) -> bool:
+        if self.fail:
+            return False
         self.sent.append(email)
+        return True
 
     def last_token(self) -> str:
         match = re.search(r"token=([\w-]+)", self.sent[-1].text)
@@ -139,6 +144,8 @@ async def client(
     extractor: FakeExtractor,
 ) -> AsyncIterator[AsyncClient]:
     app = create_app(settings)
+    app.state.event_sessions = session_factory
+    event_log.clear_buffer()
 
     async def _session() -> AsyncIterator[AsyncSession]:
         async with session_factory() as s:

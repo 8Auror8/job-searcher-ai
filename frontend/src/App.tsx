@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RedirectIfAuthenticated, RequireAuth } from './auth/session';
-import { AdminPage } from './pages/admin';
+import { AdminLayout, AdminUsersPage } from './pages/admin';
+import { AdminLogsPage } from './pages/adminLogs';
 import { AppLayout, ComingSoonPage, DashboardPage, RequireAdmin } from './pages/app';
 import { CvEditorPage } from './pages/cvEditor';
 import { CvsPage } from './pages/cvs';
@@ -61,10 +62,14 @@ export function App() {
           path="admin"
           element={
             <RequireAdmin>
-              <AdminPage />
+              <AdminLayout />
             </RequireAdmin>
           }
-        />
+        >
+          <Route index element={<Navigate to="users" replace />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="logs" element={<AdminLogsPage />} />
+        </Route>
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

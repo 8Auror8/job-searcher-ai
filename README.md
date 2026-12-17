@@ -47,7 +47,7 @@ Además, te avisa de las ofertas nuevas, te muestra estadísticas de tu búsqued
 | Área | Funcionalidad |
 |---|---|
 | 🔐 Cuenta | Registro con email y contraseña o Google, verificación de email, exportación y borrado de datos (RGPD) |
-| 🛡️ Administración | Roles `user` y `admin`: totales de usuarios, invitaciones por email y desactivación o eliminación de cuentas, sin acceso a los CVs |
+| 🛡️ Administración | Roles `user` y `admin`. Pestaña **Usuarios**: totales, invitaciones por email y desactivación o eliminación de cuentas, sin acceso a los CVs. Pestaña **Logs**: avisos, errores y acciones de admin de los últimos 30 días |
 | 📄 CV | Subida de PDF o DOCX, **importación del PDF del perfil de LinkedIn**, extracción con IA, perfil editable y **varias versiones del CV** |
 | 🔎 Ofertas | Adzuna, Arbeitnow, Jobicy, Himalayas, RemoteOK, Greenhouse y Lever (y Jooble, Ashby y Personio cuando se confirmen), con normalización y deduplicación |
 | 🎯 Matching | Preselección semántica (embeddings y pgvector) y puntuación explicada con Claude |
@@ -215,7 +215,9 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 | API | Render (Docker) | [`render.yaml`](render.yaml): las migraciones se aplican al arrancar |
 | Frontend | Vercel | [`frontend/vercel.json`](frontend/vercel.json): reenvía `/api/*` a Render (mismo origen, ver [ADR-0004](docs/adr/0004-autenticacion-y-sesion.md)) |
 
-**Aplicación desplegada:** https://job-searcher-ai-eight.vercel.app
+**Aplicación desplegada:** https://www.onejobhub.com (la dirección anterior, https://job-searcher-ai-eight.vercel.app, sigue funcionando).
+
+> **Email:** se envía con Resend desde `no-reply@onejobhub.com`, con el dominio verificado mediante registros DKIM, SPF y DMARC en los DNS de Vercel. Sin un dominio propio, Resend solo permite enviar al email del titular de la cuenta. Si un envío falla (caída de Resend o límite diario del plan gratuito), la acción se completa igualmente y el fallo queda en los registros.
 
 > **Administración:** para que una cuenta sea admin, añade su email a `ADMIN_EMAILS` en Render (varios, separados por comas) y vuelve a iniciar sesión. Quitar un email de esa variable le retira el rol, pero no borra la cuenta: para eliminar a un admin, primero se quita de `ADMIN_EMAILS` y después se elimina desde «Administración». Ver [ADR-0007](docs/adr/0007-roles-y-administracion.md).
 >

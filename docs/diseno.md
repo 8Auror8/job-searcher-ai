@@ -161,7 +161,7 @@ Todas estas rutas requieren sesión y filtran por el usuario autenticado. Si alg
 | DELETE | `/cvs/{id}` | Borra la versión; si era la principal, otra pasa a serlo |
 | GET/PUT | `/preferences` | Preferencias de búsqueda (puestos, ubicaciones, modalidad, salario, fuentes) |
 
-**Cambio respecto al ERD:** el perfil se guarda como columna JSON (`cv_versions.profile`) en lugar de en una tabla `cv_profiles` aparte. La relación es 1 a 1, siempre se lee junto a la versión y su forma la valida Pydantic (`CvProfile`). Tablas nuevas: `cv_versions`, `preferences`, `consents` y `ai_usage`.
+**Cambio respecto al ERD:** el perfil se guarda como columna JSON (`cv_versions.profile`) en lugar de en una tabla `cv_profiles` aparte. La relación es 1 a 1, siempre se lee junto a la versión y su forma la valida Pydantic (`CvProfile`). Tablas nuevas: `cv_versions`, `preferences`, `consents` y `ai_usage`. En el Sprint 3 se añade `log_events` (nivel, evento, `request_id` y detalles JSON sin datos personales), que se vacía a los 30 días.
 
 ### API del Sprint 3 (ofertas)
 
@@ -183,8 +183,9 @@ Todas exigen el rol `admin` y que el email esté en `ADMIN_EMAILS`. Si no, respo
 |---|---|---|
 | GET | `/admin/stats` | Totales: usuarios, verificados, activos en 30 días, desactivados, invitaciones pendientes y admins |
 | GET | `/admin/users?q=&page=&page_size=` | Cuentas, buscando por email. Sin datos del CV, solo el número de CVs |
-| POST | `/admin/users` | Invita a un email (201). Error `email_taken` si ya existe |
-| POST | `/admin/users/{id}/invitation` | Reenvía la invitación si sigue pendiente |
+| POST | `/admin/users` | Invita a un email (201). Error `email_taken` si ya existe. Devuelve `email_sent`: si el email falla, la cuenta se crea igual y el panel avisa |
+| GET | `/admin/logs?level=&page=&page_size=` | Avisos, errores y acciones de admin de los últimos 30 días, del más reciente al más antiguo. `level`: `error`, `warning` o `info` |
+| POST | `/admin/users/{id}/invitation` | Reenvía la invitación si sigue pendiente. 502 `email_not_sent` si el email no sale |
 | POST | `/admin/users/{id}/deactivate` y `/activate` | Bloquea o devuelve el acceso; al desactivar se cierran sus sesiones |
 | DELETE | `/admin/users/{id}` | Borra la cuenta y todos sus datos (204) |
 | POST | `/auth/invitation/accept` | Público: la persona invitada elige su contraseña con el token (72 h) |

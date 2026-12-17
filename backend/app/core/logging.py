@@ -4,6 +4,8 @@ import logging
 
 import structlog
 
+from app.core.event_log import capture_event
+
 
 def configure_logging(*, json: bool) -> None:
     renderer: structlog.types.Processor = (
@@ -14,6 +16,7 @@ def configure_logging(*, json: bool) -> None:
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso", utc=True),
+            capture_event,  # keeps warnings, errors and admin actions for the admin page
             structlog.processors.format_exc_info,
             renderer,
         ],

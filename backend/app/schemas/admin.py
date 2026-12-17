@@ -1,8 +1,10 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
+from app.core.db import as_utc
 from app.schemas.auth import EmailIn
 
 
@@ -38,3 +40,31 @@ class AdminUserPage(BaseModel):
 
 class InviteIn(EmailIn):
     pass
+
+
+class LogEventOut(BaseModel):
+    id: uuid.UUID
+    created_at: datetime
+    level: str
+    event: str
+    request_id: str | None
+    details: dict[str, Any]
+
+    @field_validator("created_at")
+    @classmethod
+    def _utc(cls, value: datetime) -> datetime:
+        return as_utc(value)  # SQLite returns naive datetimes; the browser needs the zone
+
+
+class LogEventPage(BaseModel):
+    items: list[LogEventOut]
+    total: int
+    page: int
+    page_size: int
+    retention_days: int
+
+
+class InviteOut(AdminUserOut):
+    """The new account, and whether the invitation email went out."""
+
+    email_sent: bool

@@ -13,10 +13,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.core.db import utcnow
-from app.core.errors import AdminProtected, EmailTaken, NotFound
-from app.models import Base, CvVersion, User, UserRole
+from app.core.errors import AdminProtected, EmailNotSent, EmailTaken, NotFound
+from app.core.event_log import RETENTION_DAYS, flush_events, purge_old_events
+from app.models import Base, CvVersion, LogEvent, User, UserRole
 from app.repositories.users import TokenRepository, UserRepository
-from app.schemas.admin import AdminStats, AdminUserOut, AdminUserPage
+from app.schemas.admin import (
+    AdminStats,
+    AdminUserOut,
+    AdminUserPage,
+    InviteOut,
+    LogEventOut,
+    LogEventPage,
+)
 from app.services.auth_service import AuthService
 
 log = structlog.get_logger()
@@ -121,24 +129,67 @@ class AdminService:
             page_size=page_size,
         )
 
-    async def invite(self, admin: User, email: str) -> AdminUserOut:
+    async def logs(self, level: str, page: int, page_size: int) -> LogEventPage:
+        """Newest first. Events older than the retention period are deleted here."""
+        await flush_events(self.session)
+        await purge_old_events(self.session)
+        await self.session.commit()
+        conditions = [LogEvent.level == level] if level else []
+        total = (
+            await self.session.execute(
+                select(func.count()).select_from(LogEvent).where(*conditions)
+            )
+        ).scalar_one()
+        rows = (
+            await self.session.scalars(
+                select(LogEvent)
+                .where(*conditions)
+                .order_by(LogEvent.created_at.desc())
+                .offset((page - 1) * page_size)
+                .limit(page_size)
+            )
+        ).all()
+        return LogEventPage(
+            items=[LogEventOut.model_validate(row, from_attributes=True) for row in rows],
+            total=total,
+            page=page,
+            page_size=page_size,
+            retention_days=RETENTION_DAYS,
+        )
+
+    async def invite(self, admin: User, email: str) -> InviteOut:
         if await self.users.get_by_email(email) is not None:
             raise EmailTaken()
         user = User(email=email)
         self.users.add(user)
         await self.session.flush()
-        await self.auth.send_invitation(user)
+        # The account is kept even if the email fails: the admin can resend it later.
+        sent = await self.auth.send_invitation(user)
         await self.session.commit()
-        log.info("admin_action", action="invite", admin_id=str(admin.id), target_id=str(user.id))
-        return self._out(user, 0)
+        log.info(
+            "admin_action",
+            action="invite",
+            admin_id=str(admin.id),
+            target_id=str(user.id),
+            email_sent=sent,
+        )
+        return InviteOut(**self._out(user, 0).model_dump(), email_sent=sent)
 
     async def resend_invitation(self, admin: User, user_id: uuid.UUID) -> None:
         user = await self._target(admin, user_id)
         if user.password_hash is not None or user.google_sub is not None:
             raise NotFound("This account has no pending invitation.")
-        await self.auth.send_invitation(user)
+        sent = await self.auth.send_invitation(user)
         await self.session.commit()
-        log.info("admin_action", action="reinvite", admin_id=str(admin.id), target_id=str(user.id))
+        log.info(
+            "admin_action",
+            action="reinvite",
+            admin_id=str(admin.id),
+            target_id=str(user.id),
+            email_sent=sent,
+        )
+        if not sent:
+            raise EmailNotSent()
 
     async def set_active(self, admin: User, user_id: uuid.UUID, active: bool) -> AdminUserOut:
         user = await self._target(admin, user_id)

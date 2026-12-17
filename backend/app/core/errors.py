@@ -55,6 +55,14 @@ class NotFound(AppError):
     status_code, code, message = 404, "not_found", "Not found."
 
 
+class EmailNotSent(AppError):
+    status_code, code, message = (
+        502,
+        "email_not_sent",
+        "The email could not be sent. Try again later.",
+    )
+
+
 class CsrfFailed(AppError):
     status_code, code, message = 403, "csrf_failed", "CSRF validation failed."
 

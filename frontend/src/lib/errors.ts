@@ -32,6 +32,7 @@ const MESSAGES: Record<string, string> = {
   forbidden: 'No tienes permiso para hacer esto.',
   admin_protected: 'Las cuentas de administración no se pueden cambiar desde aquí.',
   email_taken: 'Ya existe una cuenta con ese email.',
+  email_not_sent: 'No se ha podido enviar el email. Inténtalo de nuevo más tarde.',
 };
 
 const GENERIC = 'Ha ocurrido un error inesperado. Inténtalo de nuevo.';

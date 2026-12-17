@@ -167,10 +167,13 @@ class AuthService:
         user.is_verified = True  # the invitation link proves ownership of the email
         await self.session.commit()
 
-    async def send_invitation(self, user: User) -> None:
-        """Email a link to choose the first password. The caller commits."""
+    async def send_invitation(self, user: User) -> bool:
+        """Email a link to choose the first password. The caller commits.
+
+        Returns whether the email was sent, so the admin can be told to retry.
+        """
         raw = await self._create_one_time(user, TokenPurpose.INVITE)
-        await self.mailer.send(
+        return await self.mailer.send(
             mail.invitation_message(
                 user.email, self._link("/accept-invitation", raw), self.settings.invite_hours
             )
@@ -253,6 +256,8 @@ class AuthService:
         return record
 
     async def _send_verification(self, user: User) -> None:
+        # Sign-up answers the same whether or not the email went out (no account
+        # enumeration); a failed send is logged and the user can ask for it again.
         raw = await self._create_one_time(user, TokenPurpose.VERIFY_EMAIL)
         await self.mailer.send(
             mail.verify_email_message(

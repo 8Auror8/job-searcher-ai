@@ -189,3 +189,14 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
 - **Decisión de la persona responsable:** la app pasa de «JobPilot AI» a **OneJobHub**, para reflejar la idea de reunir en un solo lugar los CVs, las ofertas y el seguimiento de las candidaturas.
 - **Qué hizo la IA:** valoró con franqueza las propuestas (MatchIA, Check CV, CV Pal y otras), comprobó dominios y productos con nombres parecidos, y cambió el nombre visible en pantallas, emails y documentación.
 - **Lo que se mantiene a propósito:** la dirección del servidor en Render, los nombres internos de la base de datos y de los paquetes, y los prompts ya versionados. El nuevo nombre entrará en la próxima versión de cada prompt.
+
+### 17/12/2026 · Sprint 3 · Dominio propio y envío real de emails
+- **Contexto:** con la dirección de pruebas de Resend solo se podía enviar al email de la titular de la cuenta, así que nadie más recibía la confirmación ni las invitaciones.
+- **Decisiones de la persona responsable:** comprar `onejobhub.com` en Vercel, configurar los registros DNS a mano en lugar de dar a Resend acceso a la cuenta de Vercel (mínimo privilegio) y usar `no-reply@onejobhub.com` como remitente.
+- **Qué hizo la IA:** comprobó los límites de Resend, guió la configuración paso a paso, verificó desde fuera los registros DKIM, SPF y DMARC, y corrigió un fallo previo: un error de Resend hacía fallar el registro, la recuperación de contraseña o la invitación. Ahora el envío nunca lanza una excepción, y el panel de administración avisa cuando una invitación no ha podido enviarse.
+- **Lección:** un servicio externo no debe poder tumbar un flujo crítico. Además, las claves y los enlaces de un solo uso nunca pasaron por el chat: la prueba final la hizo la propia persona responsable con su email.
+
+### 17/12/2026 · Sprint 3 · Logs visibles en Administración
+- **Petición de la persona responsable:** ver desde la web los errores que antes solo aparecían en la consola de Render, con Administración dividida en «Usuarios» y «Logs».
+- **Qué hizo la IA:** propuso guardar en la base de datos solo los avisos, los errores y las acciones de admin, durante 30 días, con un procesador de `structlog` y sin tocar cada llamada a `log`. Filtra los campos sensibles y de las excepciones guarda solo el tipo. Añadió el endpoint, la pestaña con filtros y paginación, la migración y las pruebas.
+- **Lección:** descartar los campos sensibles en un único punto es más seguro que confiar en que cada `log` del código lo haga bien.

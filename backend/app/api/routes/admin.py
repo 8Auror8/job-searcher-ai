@@ -7,7 +7,14 @@ from fastapi import APIRouter, Depends, Query, Request, status
 
 from app.api.deps import AdminUser, AuthServiceDep, SessionDep
 from app.core.rate_limit import limiter
-from app.schemas.admin import AdminStats, AdminUserOut, AdminUserPage, InviteIn
+from app.schemas.admin import (
+    AdminStats,
+    AdminUserOut,
+    AdminUserPage,
+    InviteIn,
+    InviteOut,
+    LogEventPage,
+)
 from app.services.admin_service import AdminService
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -27,6 +34,17 @@ async def stats(_: AdminUser, service: AdminServiceDep) -> AdminStats:
     return await service.stats()
 
 
+@router.get("/logs")
+async def list_logs(
+    _: AdminUser,
+    service: AdminServiceDep,
+    level: Annotated[str, Query(pattern="^(|error|warning|info)$")] = "",
+    page: Annotated[int, Query(ge=1, le=10_000)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 25,
+) -> LogEventPage:
+    return await service.logs(level, page, page_size)
+
+
 @router.get("/users")
 async def list_users(
     _: AdminUser,
@@ -42,7 +60,7 @@ async def list_users(
 @limiter.limit(ADMIN_WRITE_LIMIT)
 async def invite_user(
     request: Request, admin: AdminUser, body: InviteIn, service: AdminServiceDep
-) -> AdminUserOut:
+) -> InviteOut:
     return await service.invite(admin, body.email)
 
 

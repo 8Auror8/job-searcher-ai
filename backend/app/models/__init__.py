@@ -186,6 +186,24 @@ class AiUsage(Base):
     )
 
 
+class LogEvent(Base):
+    """A warning, error or admin action, kept 30 days so admins can read it in the app.
+
+    Only safe fields are stored (ids, codes, counts): never emails, tokens or text.
+    """
+
+    __tablename__ = "log_events"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
+    level: Mapped[str] = mapped_column(String(16), index=True)
+    event: Mapped[str] = mapped_column(String(64), index=True)
+    request_id: Mapped[str | None] = mapped_column(String(64))
+    details: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
+
+
 # ── Sprint 3: job offers ───────────────────────────────────────────────
 
 
@@ -330,6 +348,7 @@ __all__ = [
     "Job",
     "JobEmbedding",
     "JobMatch",
+    "LogEvent",
     "MatchRun",
     "MatchState",
     "OneTimeToken",

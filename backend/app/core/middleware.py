@@ -11,6 +11,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from app.core.errors import CsrfFailed, SiteClosed, error_body
+from app.core.event_log import flush_events
 
 log = structlog.get_logger()
 
@@ -30,6 +31,8 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
         finally:
             structlog.contextvars.unbind_contextvars("request_id")
+            async with request.app.state.event_sessions() as session:
+                await flush_events(session)
         response.headers["X-Request-ID"] = request_id
         log.info(
             "request",

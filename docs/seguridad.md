@@ -14,7 +14,7 @@
 | **A06 Componentes vulnerables** | Dependabot, `pip-audit` y `npm audit` en la CI, con versiones fijadas. | Sprint 1: Dependabot ✅ |
 | **A07 Fallos de autenticación** | Rate limiting y mensajes genéricos. Verificación de email obligatoria. Tokens de un solo uso con caducidad. Rotación de refresh tokens con detección de reutilización. Al cambiar la contraseña se cierran todas las sesiones. | ✅ |
 | **A08 Integridad de software y datos** | `package-lock.json` y dependencias fijadas, CI obligatoria para fusionar y JWT firmados. | ✅ |
-| **A09 Registro y monitorización** | Logs JSON con `request_id`. Se registran los logins fallidos y la reutilización de tokens, nunca contraseñas, tokens ni contenido del CV. | ✅ |
+| **A09 Registro y monitorización** | Logs JSON con `request_id`. Se registran los logins fallidos y la reutilización de tokens, nunca contraseñas, tokens ni contenido del CV. Los avisos, errores y acciones de admin se guardan 30 días y se consultan en Administración → Logs. | ✅ |
 | **A10 SSRF** | La app no descarga URLs que proporcione el usuario. Las APIs de empleo son una lista cerrada de hosts. | Sprint 3 |
 
 ### Subida de archivos (Sprint 2)
@@ -35,6 +35,17 @@
 - Las invitaciones usan tokens de un solo uso, guardados como hash, válidos 72 horas y separados de los de recuperación de contraseña.
 - Desactivar comprueba `is_active` en cada petición y revoca los refresh tokens, así que el bloqueo es inmediato.
 - Los admins no pueden desactivarse ni borrarse entre sí ni a sí mismos desde la web.
+
+### Logs en la aplicación (17/12/2026)
+- Un procesador de `structlog` copia los avisos, los errores y las acciones de admin a la tabla `log_events`; el resto de registros solo va a la consola de Render.
+- Se guardan solo campos seguros (ids, códigos, contadores). Se descartan por nombre los campos sensibles (`email`, `to`, `token`, `password`, `text`…) y de las excepciones solo se guarda el tipo, nunca el mensaje ni la traza.
+- Se borran automáticamente a los 30 días. Solo los admins pueden leerlos (`GET /admin/logs`, con test de 401 y 403).
+- Si la base de datos falla al guardarlos, la petición sigue adelante: la observabilidad nunca debe tumbar la app.
+
+### Envío de emails (17/12/2026)
+- Resend envía desde `no-reply@onejobhub.com`, un dominio verificado con DKIM, SPF y DMARC, lo que dificulta que alguien suplante a la app por email.
+- La clave de Resend solo tiene permiso de envío y solo para ese dominio, y vive en las variables de Render.
+- Un fallo de envío nunca rompe la petición: el registro y la recuperación de contraseña responden igual (202) haya salido o no el email, para no revelar nada. El fallo se registra sin la dirección ni el contenido del email.
 
 ### Cierre del sitio
 En producción la API está **cerrada por defecto**: responde 503 a todo (acceso, registro y sesiones ya abiertas), salvo a `/api/health`. Se abre con `PUBLIC_ACCESS=true` en Render y se cierra quitando esa variable. El bloqueo está en el servidor, así que también protege las llamadas directas a la API.

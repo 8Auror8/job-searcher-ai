@@ -57,6 +57,7 @@ async def test_role_follows_admin_emails(client: AsyncClient, mailer: FakeMailer
 
 ADMIN_ROUTES = [
     ("GET", "/api/admin/stats"),
+    ("GET", "/api/admin/logs"),
     ("GET", "/api/admin/users"),
     ("POST", "/api/admin/users"),
     ("POST", "/api/admin/users/00000000-0000-0000-0000-000000000000/invitation"),
