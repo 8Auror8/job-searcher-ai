@@ -1,7 +1,7 @@
 [project]
 name = "jobpilot-api"
 version = "0.1.0"
-description = "JobPilot AI - backend API"
+description = "OneJobHub - backend API"
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.120",

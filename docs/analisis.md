@@ -1,4 +1,4 @@
-# Análisis del proyecto JobPilot AI
+# Análisis del proyecto OneJobHub
 
 > Sprint 0 · Versión 1.1 · 13/11/2026. Reorientado según la [ADR-0003](adr/0003-sin-envio-automatico.md): sin envío automático y con importación de LinkedIn.
 
@@ -143,7 +143,7 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 2. El sistema propone la versión del CV, genera la carta, prepara las respuestas al formulario (si la fuente las da) y sugiere cómo adaptar el CV.
 3. El candidato revisa y edita, y copia o descarga lo que necesite.
 4. El candidato pulsa "Ir a la oferta" y envía la candidatura **en la web original**.
-5. De vuelta en JobPilot, marca la candidatura como "Aplicada" y, más adelante, actualiza su estado.
+5. De vuelta en OneJobHub, marca la candidatura como "Aplicada" y, más adelante, actualiza su estado.
 
 *Alternativas:*
 - **2a.** La IA no tiene datos suficientes para una respuesta: la deja en blanco y la marca para que el candidato la complete. Nunca inventa.

@@ -82,7 +82,7 @@ describe('CVs page', () => {
     renderWithProviders(<App />, { route: '/app/cvs' });
 
     await userEvent.click(await screen.findByRole('button', { name: 'Importar de LinkedIn' }));
-    expect(screen.getByText(/JobPilot no se conecta a LinkedIn/)).toBeVisible();
+    expect(screen.getByText(/OneJobHub no se conecta a LinkedIn/)).toBeVisible();
     fireEvent.change(screen.getByLabelText('Archivo del CV'), { target: { files: [pdf()] } });
     await userEvent.click(screen.getByRole('button', { name: 'Analizar CV' }));
 

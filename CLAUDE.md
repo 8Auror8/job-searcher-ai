@@ -1,7 +1,7 @@
 # CLAUDE.md: guía para asistentes de IA en este repositorio
 
 ## Proyecto
-JobPilot AI: aplicación web (TFM) que analiza CVs (o el PDF del perfil de LinkedIn) con IA, busca ofertas en fuentes legales, puntúa el encaje y prepara candidaturas que el usuario envía en la web original. Ver `README.md` y `docs/analisis.md`.
+OneJobHub: aplicación web (TFM) que analiza CVs (o el PDF del perfil de LinkedIn) con IA, busca ofertas en fuentes legales, puntúa el encaje y prepara candidaturas que el usuario envía en la web original. Ver `README.md` y `docs/analisis.md`.
 
 ## Convenciones
 - **Código, identificadores y commits en inglés.** Documentación (`docs/`, README) en español.

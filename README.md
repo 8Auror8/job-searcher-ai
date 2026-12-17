@@ -1,6 +1,8 @@
-# JobPilot AI
+# OneJobHub
 
-> Tu copiloto de búsqueda de empleo: sube tu CV o tu perfil de LinkedIn y la IA encuentra las ofertas que encajan contigo, te explica por qué y te deja cada candidatura preparada a un clic de la oferta original.
+> **Tu búsqueda de empleo en un solo lugar.** Tus CVs, las ofertas que encajan contigo y el seguimiento de tus candidaturas, sin saltar de web en web. La IA encuentra las ofertas, te explica por qué encajan y te deja cada candidatura preparada a un clic de la oferta original.
+>
+> *Antes se llamaba JobPilot AI (renombrada el 17/12/2026).*
 
 [![CI](https://github.com/8Auror8/job-searcher-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/8Auror8/job-searcher-ai/actions/workflows/ci.yml)
 ![Estado](https://img.shields.io/badge/estado-Sprint%203%20%C2%B7%20ofertas-blue)
@@ -28,7 +30,7 @@ Trabajo de Fin de Máster sobre **desarrollo de software con IA**. La IA está *
 
 ## Descripción
 
-Buscar empleo implica revisar muchos portales, descartar ofertas que no encajan y redactar una y otra vez cartas y respuestas parecidas. **JobPilot AI** hace el trabajo mecánico y te deja a ti las decisiones:
+Buscar empleo implica revisar muchos portales, guardar ofertas en sitios distintos, tener varias versiones del CV repartidas y redactar una y otra vez cartas y respuestas parecidas. **OneJobHub** lo reúne todo en un único lugar, hace el trabajo mecánico y te deja a ti las decisiones:
 
 1. **Analiza tu CV**, o el PDF de tu perfil de LinkedIn, con IA y crea un perfil estructurado que puedes editar.
 2. **Busca ofertas** en varias fuentes legales: APIs oficiales de portales de empleo y de plataformas de selección de empresas.
@@ -38,7 +40,7 @@ Buscar empleo implica revisar muchos portales, descartar ofertas que no encajan 
 
 Además, te avisa de las ofertas nuevas, te muestra estadísticas de tu búsqueda y te sugiere cómo mejorar tu CV según lo que de verdad pide el mercado.
 
-> **JobPilot nunca envía candidaturas en tu nombre.** Es una decisión de diseño: los principales portales no permiten que terceros envíen candidaturas automáticamente. El motivo está en la [ADR-0003](docs/adr/0003-sin-envio-automatico.md) y en [docs/legal.md](docs/legal.md).
+> **OneJobHub nunca envía candidaturas en tu nombre.** Es una decisión de diseño: los principales portales no permiten que terceros envíen candidaturas automáticamente. El motivo está en la [ADR-0003](docs/adr/0003-sin-envio-automatico.md) y en [docs/legal.md](docs/legal.md).
 
 ## Funcionalidades
 

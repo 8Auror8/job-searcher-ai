@@ -309,7 +309,7 @@ Decisiones, datos enviados y coste en el [ADR-0006](adr/0006-encaje-de-ofertas.m
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ JobPilot AI                              [usuario ▾]     │
+│ OneJobHub                              [usuario ▾]     │
 ├──────────────┬───────────────────────────────────────────┤
 │ ▸ Ofertas    │  Ofertas recomendadas      [filtros ▾]    │
 │   CVs        │  ┌─────────────────────────────────────┐  │

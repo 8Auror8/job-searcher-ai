@@ -1,5 +1,5 @@
 /**
- * Minimal HTTP client for the JobPilot API.
+ * Minimal HTTP client for the OneJobHub API.
  * - Session lives in httpOnly cookies (never readable from JS).
  * - Unsafe requests echo the `csrf_token` cookie in the X-CSRF-Token header.
  * - A 401 triggers one silent refresh attempt, then the request is retried.

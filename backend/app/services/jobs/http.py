@@ -7,7 +7,7 @@ import httpx
 
 from app.services.jobs.base import SourceError
 
-USER_AGENT = "JobPilotAI/0.1 (student project)"
+USER_AGENT = "OneJobHub/0.1 (student project)"
 MAX_RESPONSE_BYTES = 40 * 1024 * 1024  # the free server has 512 MB of RAM
 
 

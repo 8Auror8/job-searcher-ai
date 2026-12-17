@@ -20,7 +20,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(json=settings.is_production)
 
     app = FastAPI(
-        title="JobPilot AI API",
+        title="OneJobHub API",
         version="0.1.0",
         docs_url=None if settings.is_production else "/api/docs",
         openapi_url=None if settings.is_production else "/api/openapi.json",

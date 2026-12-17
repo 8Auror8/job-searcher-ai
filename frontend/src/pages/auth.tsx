@@ -291,7 +291,7 @@ export function AcceptInvitationPage() {
   return (
     <SetPasswordPage
       title="Elige tu contraseña"
-      subtitle="Te han invitado a JobPilot AI. Elige una contraseña para activar tu cuenta."
+      subtitle="Te han invitado a OneJobHub. Elige una contraseña para activar tu cuenta."
       missingToken="Falta el enlace de invitación."
       success="Contraseña guardada. Tu cuenta ya está activa."
       submit={authApi.acceptInvitation}

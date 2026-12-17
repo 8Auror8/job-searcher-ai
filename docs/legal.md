@@ -81,7 +81,7 @@ Al registrar la cuenta, Adzuna la deja en "Pending Activation", con **25 llamada
 
 ## 3. Aplicación automática: hallazgo clave
 
-> **Decisión final ([ADR-0003](adr/0003-sin-envio-automatico.md), 13/11/2026):** JobPilot **no envía candidaturas en nombre del usuario**. La IA prepara la candidatura y el usuario la envía en la web original. Para LinkedIn solo se usa el PDF que el usuario descarga y sube, porque LinkedIn prohíbe el scraping y lo persigue judicialmente (por ejemplo, la demanda contra Proxycurl, que cerró en julio de 2025). Esta sección se conserva como registro del análisis que llevó a esa decisión.
+> **Decisión final ([ADR-0003](adr/0003-sin-envio-automatico.md), 13/11/2026):** OneJobHub **no envía candidaturas en nombre del usuario**. La IA prepara la candidatura y el usuario la envía en la web original. Para LinkedIn solo se usa el PDF que el usuario descarga y sube, porque LinkedIn prohíbe el scraping y lo persigue judicialmente (por ejemplo, la demanda contra Proxycurl, que cerró en julio de 2025). Esta sección se conserva como registro del análisis que llevó a esa decisión.
 
 La idea original era que un agente con IA rellenara y **enviara** directamente el formulario de la oferta. La revisión muestra que:
 
@@ -101,9 +101,9 @@ Cada plataforma tiene un indicador `auto_submit_allowed` en la configuración, q
 
 ### 3.1 InfoJobs: única vía encontrada de envío automático legal
 
-Las condiciones de uso de la API de InfoJobs exigen "pedir permiso siempre al usuario antes de inscribirle a una oferta". Es decir, **permiten que una app inscriba al candidato** en nombre propio vía OAuth, con su permiso para cada oferta. Esto encaja exactamente con el flujo de aprobación de JobPilot.
+Las condiciones de uso de la API de InfoJobs exigen "pedir permiso siempre al usuario antes de inscribirle a una oferta". Es decir, **permiten que una app inscriba al candidato** en nombre propio vía OAuth, con su permiso para cada oferta. Esto encaja exactamente con el flujo de aprobación de OneJobHub.
 
-El conflicto es que las mismas condiciones prohíben las apps que agregan ofertas o promocionan a la competencia, y JobPilot es, por diseño, un agregador multifuente. Se plantean tres opciones:
+El conflicto es que las mismas condiciones prohíben las apps que agregan ofertas o promocionan a la competencia, y OneJobHub es, por diseño, un agregador multifuente. Se plantean tres opciones:
 1. **Excluir InfoJobs** y mantener el agregador multifuente.
 2. **Pedir autorización expresa** a InfoJobs (programa de Partners) para integrarlo como fuente con inscripción.
 3. **Reorientar el proyecto a InfoJobs como fuente única**, con matching por IA e inscripción automática legal.

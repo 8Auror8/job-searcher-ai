@@ -184,3 +184,8 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
 - **Errores de la IA corregidos:** varios tests fallaron al principio porque cambiaban de usuario sin limpiar las cookies, y la protección CSRF rechazaba el nuevo inicio de sesión. El fallo estaba en los tests, no en la app.
   4. Al pedir confirmación de cómo se elimina a un admin, la IA vio que el rol guardado solo cambiaba cuando esa persona volvía a entrar: tras quitarla de `ADMIN_EMAILS`, seguía «protegida» y no se podía eliminar. Ahora los roles se ponen de acuerdo con la variable cada vez que se usa la sección, con un test de ese caso. **Lección:** explicar el uso real paso a paso destapó un fallo que los tests no cubrían, porque probaban cada pieza por separado.
 - **Resultado:** 190 tests de backend con un 96 % de cobertura y 35 de frontend.
+
+### 17/12/2026 · Sprint 3 · Cambio de nombre: OneJobHub
+- **Decisión de la persona responsable:** la app pasa de «JobPilot AI» a **OneJobHub**, para reflejar la idea de reunir en un solo lugar los CVs, las ofertas y el seguimiento de las candidaturas.
+- **Qué hizo la IA:** valoró con franqueza las propuestas (MatchIA, Check CV, CV Pal y otras), comprobó dominios y productos con nombres parecidos, y cambió el nombre visible en pantallas, emails y documentación.
+- **Lo que se mantiene a propósito:** la dirección del servidor en Render, los nombres internos de la base de datos y de los paquetes, y los prompts ya versionados. El nuevo nombre entrará en la próxima versión de cada prompt.

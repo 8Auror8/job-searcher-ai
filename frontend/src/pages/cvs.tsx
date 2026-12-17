@@ -54,7 +54,7 @@ function UploadPanel({ mode, onClose }: { mode: Mode; onClose: () => void }) {
             PDF”).
           </li>
           <li>
-            Sube aquí ese archivo. JobPilot no se conecta a LinkedIn: solo lee el PDF que subes.
+            Sube aquí ese archivo. OneJobHub no se conecta a LinkedIn: solo lee el PDF que subes.
           </li>
         </ol>
       )}
@@ -96,7 +96,7 @@ function UploadPanel({ mode, onClose }: { mode: Mode; onClose: () => void }) {
           onChange={(e) => setConsent(e.target.checked)}
         />
         <span>
-          Doy mi consentimiento para que JobPilot analice mi CV con IA (Anthropic) y lo compare con
+          Doy mi consentimiento para que OneJobHub analice mi CV con IA (Anthropic) y lo compare con
           ofertas. Para comparar, Voyage AI recibe solo mis puestos, habilidades y años de
           experiencia, y podría usarlos para entrenar sus modelos. No guardamos el archivo original,
           solo su texto y el perfil.{' '}

@@ -53,11 +53,11 @@ class ResendMailer:
 
 
 def _build(to: str, subject: str, intro: str, link: str, cta: str, outro: str) -> Email:
-    text = f"{intro}\n\n{cta}: {link}\n\n{outro}\n\n— JobPilot AI"
+    text = f"{intro}\n\n{cta}: {link}\n\n{outro}\n\n— OneJobHub"
     html = (
         f"<p>{escape(intro)}</p>"
         f'<p><a href="{escape(link)}">{escape(cta)}</a></p>'
-        f"<p style='color:#666'>{escape(outro)}</p><p>— JobPilot AI</p>"
+        f"<p style='color:#666'>{escape(outro)}</p><p>— OneJobHub</p>"
     )
     return Email(to=to, subject=subject, text=text, html=html)
 
@@ -65,8 +65,8 @@ def _build(to: str, subject: str, intro: str, link: str, cta: str, outro: str) -
 def verify_email_message(to: str, link: str, hours: int) -> Email:
     return _build(
         to,
-        "Confirma tu email en JobPilot AI",
-        "Gracias por registrarte en JobPilot AI. Confirma tu dirección de email para empezar.",
+        "Confirma tu email en OneJobHub",
+        "Gracias por registrarte en OneJobHub. Confirma tu dirección de email para empezar.",
         link,
         "Confirmar email",
         f"El enlace caduca en {hours} horas. Si no creaste esta cuenta, ignora este mensaje.",
@@ -76,7 +76,7 @@ def verify_email_message(to: str, link: str, hours: int) -> Email:
 def account_exists_message(to: str, login_link: str, reset_link: str) -> Email:
     return _build(
         to,
-        "Intento de registro en JobPilot AI",
+        "Intento de registro en OneJobHub",
         "Alguien ha intentado crear una cuenta con tu email, pero ya tienes una. "
         f"Si has olvidado tu contraseña, puedes restablecerla aquí: {reset_link}",
         login_link,
@@ -88,8 +88,8 @@ def account_exists_message(to: str, login_link: str, reset_link: str) -> Email:
 def invitation_message(to: str, link: str, hours: int) -> Email:
     return _build(
         to,
-        "Te han invitado a JobPilot AI",
-        "Se ha creado una cuenta de JobPilot AI con este email. Para empezar, elige tu contraseña.",
+        "Te han invitado a OneJobHub",
+        "Se ha creado una cuenta de OneJobHub con este email. Para empezar, elige tu contraseña.",
         link,
         "Elegir contraseña",
         f"El enlace caduca en {hours} horas. Si no esperabas esta invitación, ignora este mensaje.",
@@ -99,7 +99,7 @@ def invitation_message(to: str, link: str, hours: int) -> Email:
 def reset_password_message(to: str, link: str, minutes: int) -> Email:
     return _build(
         to,
-        "Restablece tu contraseña de JobPilot AI",
+        "Restablece tu contraseña de OneJobHub",
         "Hemos recibido una solicitud para restablecer tu contraseña.",
         link,
         "Restablecer contraseña",

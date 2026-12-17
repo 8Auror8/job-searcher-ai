@@ -85,7 +85,7 @@ class Settings(BaseSettings):
 
     # Email
     resend_api_key: str = ""
-    email_from: str = "JobPilot AI <onboarding@resend.dev>"
+    email_from: str = "OneJobHub <onboarding@resend.dev>"
 
     @property
     def is_production(self) -> bool:

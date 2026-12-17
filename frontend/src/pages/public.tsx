@@ -5,13 +5,16 @@ export function LandingPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-4xl flex-col justify-center gap-8 px-6 py-16">
       <ThemeToggle className="fixed right-4 top-4" />
-      <p className="text-sm font-semibold uppercase tracking-wide text-brand-600">JobPilot AI</p>
+      <p className="text-sm font-semibold uppercase tracking-wide text-brand-600">
+        OneJobHub · Tu búsqueda de empleo en un solo lugar
+      </p>
       <h1 className="text-4xl font-bold leading-tight sm:text-5xl">
-        Sube tu CV. La IA encuentra las ofertas que encajan contigo.
+        Tus CVs, tus ofertas y tus candidaturas, en un solo lugar.
       </h1>
       <p className="max-w-2xl text-lg text-slate-600">
-        Buscamos en varias fuentes de empleo, puntuamos cada oferta según tu perfil, te explicamos
-        por qué encaja y te dejamos la candidatura preparada. Tú decides y la envías.
+        Sube tu CV y la IA busca ofertas en varias fuentes, puntúa cada una según tu perfil, te
+        explica por qué encaja y te prepara la candidatura. Sin saltar de web en web. Tú decides y
+        la envías.
       </p>
       <div className="flex flex-wrap gap-3">
         <Link

@@ -39,7 +39,7 @@ export function AppLayout() {
       <aside className="border-b border-slate-200 bg-white md:w-60 md:border-b-0 md:border-r">
         <div className="flex items-center justify-between p-4 md:block">
           <Link to="/app" className="text-lg font-bold text-brand-700">
-            JobPilot AI
+            OneJobHub
           </Link>
         </div>
         <nav aria-label="Principal" className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col">

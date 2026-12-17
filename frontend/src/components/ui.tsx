@@ -101,7 +101,7 @@ export function AuthLayout({
       <ThemeToggle className="absolute right-4 top-4" />
       <div className="w-full max-w-md space-y-6">
         <Link to="/" className="block text-center text-xl font-bold text-brand-700">
-          JobPilot AI
+          OneJobHub
         </Link>
         <div className="space-y-5 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-slate-200">
           <div className="space-y-1">
