@@ -244,7 +244,7 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 - [x] **Sprint 2** · CV, versiones e importación de LinkedIn
 - [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes, encaje, panel y administración de cuentas hechos; falta la evaluación)
 - [ ] **Sprint 4** · Preparación de candidaturas y evaluación de la IA
-- [ ] **Sprint 5** · Alertas, estadísticas y sugerencias
+- [ ] **Sprint 5** · Alertas, estadísticas, sugerencias y descarga del CV en PDF
 - [ ] **Sprint 6** · Calidad y seguridad
 - [ ] **Sprint 7** · Entrega
 

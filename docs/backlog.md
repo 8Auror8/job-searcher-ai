@@ -1,8 +1,9 @@
 # Backlog y planificación
 
-> Sprint 0 · Versión 1.2 · 17/12/2026. Reorientado según la [ADR-0003](adr/0003-sin-envio-automatico.md).
+> Sprint 0 · Versión 1.4 · 17/12/2026. Reorientado según la [ADR-0003](adr/0003-sin-envio-automatico.md).
 > Cambios de la 1.2: «Añadir oferta» a mano (HU-408) y bot de Telegram (HU-504 a HU-506), acordados el 17/12/2026.
 > Cambios de la 1.3: roles y administración de cuentas (épica E10), hechos el 17/12/2026 durante el Sprint 3.
+> Cambios de la 1.4: descarga del CV en PDF (HU-703), acordada el 17/12/2026. Un editor de diseño de CVs más completo queda como mejora futura (sección 3.1).
 > Al crear el repositorio en GitHub (Sprint 1), cada historia se convertirá en un *issue* con su etiqueta de épica, dentro de un tablero de GitHub Projects.
 
 ## 1. Calendario (15 semanas)
@@ -157,6 +158,15 @@ Estimación en puntos de historia (1, 2, 3, 5 u 8). La columna RF indica el requ
 |---|---|---|---|
 | HU-701 | Como candidato, quiero sugerencias priorizadas y justificadas para mejorar mi CV | 8 | RF-45 |
 | HU-702 | Como candidato, quiero crear una versión nueva del CV con las sugerencias aceptadas | 5 | RF-46 |
+| HU-703 | Como candidato, quiero descargar cualquier versión de mi CV como un PDF limpio y legible por los ATS, generado con los datos de mi perfil | 5 | RF-49 |
+
+**Criterios de aceptación de HU-703:**
+- En «Mis CVs», cada versión tiene un botón «Descargar PDF» que usa los datos del perfil tal como están editados.
+- Una sola plantilla sobria y compatible con los sistemas de selección (ATS): texto real (no imágenes), una columna, títulos estándar y fuentes incrustadas con tildes y eñes.
+- Las secciones vacías no aparecen. Ninguna experiencia ni formación se corta entre dos páginas.
+- El PDF se genera en el navegador: los datos del CV no se envían a ningún servicio para crearlo y **no se guarda ningún archivo**, así que la [ADR-0005](adr/0005-procesamiento-de-cv.md) no cambia.
+- El nombre del archivo no incluye datos personales más allá del nombre de la versión del CV.
+- Encaja con HU-702: tras aceptar las sugerencias, el usuario descarga la versión mejorada.
 
 ### E8 · Calidad, seguridad y RGPD (Sprint 6)
 | ID | Historia | Pts | RF/RNF |
@@ -185,7 +195,15 @@ Estimación en puntos de historia (1, 2, 3, 5 u 8). La columna RF indica el requ
 | HU-903 | Slides (unas 15) y vídeo de demo (3 min) | 5 |
 | HU-904 | Etiquetar la versión v1.0.0 y comprobar el despliegue final | 1 |
 
-**Total aproximado:** unos 234 puntos en 14 semanas de desarrollo, unos 17 por semana (13 añadidos en la versión 1.2 y 12 en la 1.3, ya hechos). El Sprint 5 es el más cargado y por eso dura 3 semanas. Se mantienen las 15 semanas: las 2 que dejó libres el agente se reparten entre la importación de LinkedIn, la evaluación de la IA y la calidad.
+### 3.1 Mejoras futuras (fuera del calendario del TFM)
+
+No suman puntos al total. Quedan documentadas para seguir mejorando la app después de la entrega.
+
+| ID | Mejora | Estimación |
+|---|---|---|
+| FUT-01 | **Editor de diseño del CV** (un «mini FlowCV»): dos o tres plantillas, vista previa en directo junto al editor, color de acento y tipografía a elegir, y ocultar o reordenar secciones. Amplía HU-703 y da a los usuarios más margen para mejorar su CV | 13 a 20 puntos |
+
+**Total aproximado:** unos 239 puntos en 14 semanas de desarrollo, unos 17 por semana (13 añadidos en la versión 1.2, 12 en la 1.3, ya hechos, y 5 en la 1.4). El Sprint 5 es el más cargado y por eso dura 3 semanas. Se mantienen las 15 semanas: las 2 que dejó libres el agente se reparten entre la importación de LinkedIn, la evaluación de la IA y la calidad.
 
 ## 4. Definición de terminado (DoD)
 
@@ -200,4 +218,4 @@ Una historia está terminada cuando:
 
 ## 5. Plan de recorte (si hay retrasos)
 
-Se recorta en este orden: HU-506 → HU-505 → HU-504 → HU-603 → HU-702 → HU-406 → HU-104 → fuentes 🟡 en HU-301 → HU-805.
+Se recorta en este orden: HU-506 → HU-505 → HU-504 → HU-603 → HU-702 → HU-703 → HU-406 → HU-104 → fuentes 🟡 en HU-301 → HU-805.

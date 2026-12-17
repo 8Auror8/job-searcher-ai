@@ -36,6 +36,7 @@ Los grandes modelos de lenguaje (LLM) permiten hoy entender un CV y una oferta c
 - Saltarse CAPTCHAs, logins o límites de las plataformas.
 - Apps móviles nativas; la web será responsive.
 - Pagos o planes de suscripción.
+- Un editor de diseño de CVs con varias plantillas y personalización. Se incluye solo la descarga en PDF con una plantilla (RF-49); el editor queda como mejora futura ([backlog.md](backlog.md), sección 3.1).
 
 ## 4. Actores
 
@@ -107,6 +108,7 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 | RF-46 | Crear una nueva versión del CV aplicando las sugerencias aceptadas | S |
 | RF-47 | Vincular la cuenta con un bot de Telegram y añadir ofertas desde él (las mismas reglas que RF-36) | S |
 | RF-48 | Enviar el resumen de alertas también por Telegram | C |
+| RF-49 | Descargar cualquier versión del CV como un PDF compatible con ATS, generado con los datos del perfil y sin guardar ningún archivo | S |
 
 ## 6. Requisitos no funcionales
 
@@ -160,6 +162,7 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 2. El sistema analiza las ofertas recogidas y genera sugerencias justificadas y priorizadas.
 3. El candidato acepta o descarta cada una.
 4. Opcionalmente, crea una nueva versión del CV con las sugerencias aceptadas.
+5. Descarga esa versión como PDF para usarla en sus candidaturas.
 
 ## 8. Modelo de dominio (preliminar)
 
