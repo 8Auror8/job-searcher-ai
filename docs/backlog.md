@@ -13,7 +13,7 @@
 | 0. Análisis | 1 | 09/11 – 13/11/2026 | Requisitos, revisión legal y backlog ✅ |
 | 1. Diseño y base | 2–3 | 16/11 – 27/11/2026 | Diseño, repositorio, CI, auth y primer despliegue ✅ (desplegado el 16/12/2026) |
 | 2. CV + versiones + LinkedIn | 4–5 | 30/11 – 11/12/2026 | Subida, importación de LinkedIn, parsing, perfil y versiones ✅ (extracción probada en producción con un CV real el 16/12/2026) |
-| 3. Ofertas + matching | 6–7 | 14/12 – 25/12/2026 | Fuentes, embeddings, puntuación y panel (🔄 en curso: HU-301 a HU-305 y HU-307 programadas; HU-304 probada con IA real; a HU-303 le falta la prueba con Voyage) |
+| 3. Ofertas + matching | 6–7 | 14/12 – 25/12/2026 | Fuentes, preselección, puntuación y panel (🔄 en curso: HU-301 a HU-305 y HU-307 programadas; HU-304 probada con IA real; HU-303 hecha sin Voyage (ADR-0008); HU-306 hecha: Spearman 0,74 con Claude, objetivo OE3 cumplido) |
 | 4. Preparación de candidaturas + evaluación de la IA | 8–9 | 28/12/2026 – 08/01/2027 | Cartas, respuestas al formulario, CV adaptado, seguimiento y evaluación rigurosa de la IA |
 | 5. Alertas + estadísticas + sugerencias | 10–12 | 11/01 – 29/01/2027 | Alertas diarias, estadísticas y mejora del CV |
 | 6. Calidad | 13–14 | 01/02 – 12/02/2027 | Tests, seguridad, RGPD y pulido |
@@ -99,7 +99,7 @@ Estimación en puntos de historia (1, 2, 3, 5 u 8). La columna RF indica el requ
 | HU-301 | Como sistema, quiero adapters con una interfaz común `JobSource` para las fuentes confirmadas (Adzuna, Arbeitnow, Jobicy, Himalayas, RemoteOK, Greenhouse y Lever) y, si se confirman, Jooble, Ashby y Personio | 8 | RF-20 |
 | HU-307 | Como sistema, quiero una lista configurable de empresas objetivo (plataforma + identificador) para consultar las plataformas de selección | 3 | RF-20 |
 | HU-302 | Como sistema, quiero normalizar y deduplicar las ofertas | 3 | RF-21 |
-| HU-303 | Como sistema, quiero calcular embeddings y preseleccionar el top N con pgvector | 5 | RF-22 |
+| HU-303 | Como sistema, quiero preseleccionar el top N de ofertas antes de puntuarlas (hecha con palabras clave; los embeddings de Voyage se descartaron, [ADR-0008](adr/0008-preseleccion-sin-voyage.md)) | 5 | RF-22 |
 | HU-304 | Como candidato, quiero ver una puntuación de 0 a 100 con la explicación del encaje | 8 | RF-23, RF-24 |
 | HU-305 | Como candidato, quiero un panel de ofertas con filtros y enlace a la oferta original | 5 | RF-25, RF-26 |
 | HU-306 | Como equipo de desarrollo, quiero un script de evaluación del matching con un conjunto etiquetado | 5 | OE3 |

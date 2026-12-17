@@ -205,3 +205,15 @@ Este registro alimenta el capítulo de la memoria sobre **la IA en el proceso de
 - **Petición de la persona responsable:** quitar el botón «Importar de LinkedIn», que hacía pensar que la app se conecta a LinkedIn, y añadir a Preferencias los idiomas que habla y la jornada (completa o media).
 - **Qué hizo la IA:** sustituyó el botón por una guía lateral para descargar el perfil en PDF y subirlo, con un aviso claro de que la app no está conectada a LinkedIn. Preguntó qué significaba «idioma» antes de construirlo. Los idiomas se envían a Claude junto al perfil para puntuar; la jornada filtra antes de llamar a la IA y solo oculta las ofertas que indican claramente la otra jornada.
 - **Lección:** un botón que promete más de lo que hace confunde más que su ausencia; y ante un término ambiguo («idioma»), preguntar antes evita construir lo que no se pidió.
+
+### 17/12/2026 · Sprint 3 · Evaluación del matching (HU-306)
+- **Petición de la persona responsable:** empezar la evaluación del encaje CV–oferta para cerrar el Sprint 3.
+- **Qué hizo la IA:** propuso un conjunto de 45 pares inventados (5 candidatos × 9 ofertas) con casos difíciles: ubicación excluida, idioma imprescindible, inyección de instrucciones y años que solo salen de las fechas. Escribió el script, que reutiliza los mismos textos y el mismo puntuador que la app, y lo compara con la línea base por palabras clave. Mide Spearman (criterio de OE3), bandas, errores graves, orden, ubicación, inyección, citas descartadas, estabilidad, latencia y coste. Las pruebas usan un puntuador simulado, sin coste.
+- **Decisión humana:** la lista de 45 etiquetas era difícil de revisar, así que la IA creó una cuadrícula visual con los 17 pares dudosos marcados y el candidato y la oferta lado a lado. La persona responsable aprobó las etiquetas y la ejecución con Claude.
+- **Resultado:** Spearman 0,74 (OE3 ≥ 0,7) frente a 0,57 sin IA, ningún error grave, ninguna cita inventada y 0,07 USD por 135 llamadas. Punto débil: la banda «Regular», que la IA tiende a puntuar como «Malo»; queda anotado para un futuro `job_match_v3`.
+- **Lección:** una línea base gratuita hace visible qué aporta la IA; aquí, la palabra clave ordena bien pero no entiende ubicación, idiomas ni antigüedad.
+
+### 17/12/2026 · Sprint 3 · Se prescinde de Voyage (ADR-0008)
+- **Petición de la persona responsable:** Voyage seguía exigiendo un método de pago para no usar los datos en entrenamiento; preguntó para qué servía y si se podía quitar.
+- **Qué hizo la IA:** explicó que solo hacía la preselección y que la evaluación de HU-306 mostraba que las palabras clave ya ordenaban bien el 95 % de las ofertas. Con su aprobación, quitó el cliente, la configuración, la tabla `job_embeddings` (con migración), las pruebas y las menciones en el consentimiento, la documentación legal y el diseño, y escribió el ADR-0008.
+- **Lección:** medir antes de decidir: la evaluación convirtió una duda de privacidad en una decisión con datos.

@@ -28,8 +28,6 @@ const EVENTS: Record<string, string> = {
   ai_bad_output: 'La IA devolvió una respuesta no válida',
   ai_bad_stop: 'La IA no terminó su respuesta',
   match_run_failed: 'Falló una búsqueda de ofertas',
-  embeddings_unavailable: 'Búsqueda semántica no disponible',
-  embeddings_incomplete: 'Búsqueda semántica incompleta',
   job_items_skipped: 'Se descartaron ofertas de una fuente',
   refresh_token_reuse: 'Posible robo de sesión: se cerraron las sesiones',
 };

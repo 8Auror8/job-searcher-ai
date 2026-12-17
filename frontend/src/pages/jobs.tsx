@@ -82,17 +82,11 @@ function ConsentPanel({
       className="space-y-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200"
     >
       <h2 className="text-lg font-semibold">Antes de buscar, necesitamos tu permiso</h2>
-      <p className="text-sm text-slate-700">Para comparar tu perfil con las ofertas usamos IA:</p>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
-        <li>
-          <strong>Anthropic</strong> recibe tu perfil profesional y tus preferencias, sin nombre,
-          email, teléfono ni enlaces.
-        </li>
-        <li>
-          <strong>Voyage AI</strong> recibe solo tus puestos, habilidades y años de experiencia, y
-          podría usarlos para entrenar sus modelos.
-        </li>
-      </ul>
+      <p className="text-sm text-slate-700">
+        Para comparar tu perfil con las ofertas usamos IA: <strong>Anthropic</strong> recibe tu
+        perfil profesional y tus preferencias, sin nombre, email, teléfono ni enlaces. La primera
+        selección de ofertas se hace en nuestro servidor, sin enviar tus datos a nadie.
+      </p>
       <label className="flex items-start gap-2 text-sm text-slate-700">
         <input
           type="checkbox"

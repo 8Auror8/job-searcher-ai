@@ -5,26 +5,22 @@ It lives in the `match_runs` table so the UI can show progress (RNF-04).
 """
 
 import asyncio
-import math
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 
 import structlog
-from pgvector.sqlalchemy import Vector
-from sqlalchemy import ColumnElement, and_, func, or_, select, type_coerce
+from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
 from app.core.db import as_utc, utcnow
 from app.core.errors import AppError
 from app.models import (
-    EMBEDDING_DIMENSIONS,
     AiUsage,
     CvVersion,
     Job,
-    JobEmbedding,
     JobMatch,
     MatchRun,
     MatchState,
@@ -36,7 +32,6 @@ from app.schemas.cv import CvProfile, PreferencesData
 from app.services.consents import ensure_cv_consent
 from app.services.jobs.base import JobSource, SearchQuery
 from app.services.jobs.ingest import JobIngestService
-from app.services.matching.embeddings import Embedder, EmbeddingError
 from app.services.matching.scoring import (
     PROMPT_VERSION,
     JobScorer,
@@ -45,9 +40,7 @@ from app.services.matching.scoring import (
 )
 from app.services.matching.texts import (
     KeywordRanker,
-    candidate_for_embedding,
     candidate_for_scoring,
-    job_for_embedding,
     job_for_scoring,
     search_roles,
     text_hash,
@@ -59,8 +52,6 @@ FEATURE = "job_match"
 ACTIVE = (RunStatus.SEARCHING, RunStatus.RANKING, RunStatus.SCORING)
 # A run that takes longer died with the server (for example, on a new deployment).
 RUN_TIMEOUT = timedelta(minutes=15)
-EMBED_BATCH = 100
-MAX_EMBEDDED_PER_RUN = 1000
 SCORING_CONCURRENCY = 5
 
 # Two searches at once would insert the same offers twice. One server instance, one lock.
@@ -99,7 +90,6 @@ class Candidate:
     cv_id: uuid.UUID
     text: str  # what Claude sees
     hash: str
-    embedding_text: str  # what Voyage sees
     ranker: KeywordRanker
 
 
@@ -250,7 +240,6 @@ async def load_candidates(
                 cv_id=cv.id,
                 text=text,
                 hash=text_hash(text),
-                embedding_text=candidate_for_embedding(profile, preferences),
                 ranker=KeywordRanker(cv_roles, profile.skills),
             )
         )
@@ -308,13 +297,11 @@ class MatchRunner:
         session_factory: async_sessionmaker[AsyncSession],
         sources: Sequence[JobSource],
         scorer: JobScorer,
-        embedder: Embedder | None,
         settings: Settings,
     ) -> None:
         self.session_factory = session_factory
         self.sources = sources
         self.scorer = scorer
-        self.embedder = embedder
         self.settings = settings
 
     async def execute(self, run_id: uuid.UUID) -> None:
@@ -378,82 +365,7 @@ class MatchRunner:
     ) -> list[Ranked]:
         where = eligible_jobs(user_id, preferences)
         jobs = list(await session.scalars(select(Job).where(*where)))
-        by_keywords = await asyncio.to_thread(_rank_by_keywords, jobs, candidates)
-        if self.embedder is None:
-            return by_keywords
-        try:
-            vectors = await self.embedder.embed([c.embedding_text for c in candidates], "query")
-        except EmbeddingError as exc:
-            log.warning("embeddings_unavailable", reason=str(exc))
-            return by_keywords
-        await self._embed_missing(session, jobs, by_keywords)
-        ranked = await self._rank_by_vectors(session, where, candidates, vectors)
-        return ranked or by_keywords
-
-    async def _embed_missing(
-        self, session: AsyncSession, jobs: list[Job], by_keywords: list[Ranked]
-    ) -> None:
-        """Embed new or changed offers, the most promising first in case the limit is reached."""
-        assert self.embedder is not None  # noqa: S101 - narrowing for mypy
-        model = self.embedder.model
-        rows = await session.execute(
-            select(JobEmbedding.job_id, JobEmbedding.model, JobEmbedding.text_hash)
-        )
-        stored = {row.job_id: (row.model, row.text_hash) for row in rows}
-        texts = {job.id: job_for_embedding(job) for job in jobs}
-        pending: list[tuple[uuid.UUID, str]] = []
-        for ranked in by_keywords:
-            digest = text_hash(texts[ranked.job_id])
-            if stored.get(ranked.job_id) != (model, digest):
-                pending.append((ranked.job_id, digest))
-        pending = pending[:MAX_EMBEDDED_PER_RUN]
-        for start in range(0, len(pending), EMBED_BATCH):
-            batch = pending[start : start + EMBED_BATCH]
-            try:
-                vectors = await self.embedder.embed(
-                    [texts[job_id] for job_id, _ in batch], "document"
-                )
-            except EmbeddingError as exc:
-                log.warning("embeddings_incomplete", reason=str(exc), missing=len(pending) - start)
-                return
-            for (job_id, digest), vector in zip(batch, vectors, strict=True):
-                await session.merge(
-                    JobEmbedding(job_id=job_id, model=model, text_hash=digest, embedding=vector)
-                )
-            await session.commit()
-
-    async def _rank_by_vectors(
-        self,
-        session: AsyncSession,
-        where: list[ColumnElement[bool]],
-        candidates: list[Candidate],
-        vectors: list[list[float]],
-    ) -> list[Ranked]:
-        assert self.embedder is not None  # noqa: S101 - narrowing for mypy
-        base = (
-            select(Job.id, JobEmbedding.embedding)
-            .join(JobEmbedding, JobEmbedding.job_id == Job.id)
-            .where(*where, JobEmbedding.model == self.embedder.model)
-        )
-        pool = self.settings.match_pool_size
-        best: dict[uuid.UUID, Ranked] = {}
-        use_pgvector = session.get_bind().dialect.name == "postgresql"
-        rows = [] if use_pgvector else list(await session.execute(base))
-        for candidate, vector in zip(candidates, vectors, strict=True):
-            if use_pgvector:
-                distance = vector_distance(vector)
-                nearest = await session.execute(
-                    base.with_only_columns(Job.id, distance.label("distance"))
-                    .order_by(distance)
-                    .limit(pool)
-                )
-                scored = [(row[0], 1 - float(row[1])) for row in nearest]
-            else:
-                scored = [(job_id, cosine(vector, other)) for job_id, other in rows]
-            for job_id, similarity in scored:
-                if job_id not in best or similarity > best[job_id].similarity:
-                    best[job_id] = Ranked(job_id, candidate, similarity)
-        return sorted(best.values(), key=lambda r: (-r.similarity, str(r.job_id)))
+        return await asyncio.to_thread(_rank_by_keywords, jobs, candidates)
 
     async def _pending(
         self, session: AsyncSession, user_id: uuid.UUID, ranked: list[Ranked]
@@ -562,16 +474,3 @@ def _rank_by_keywords(jobs: list[Job], candidates: list[Candidate]) -> list[Rank
         )
         ranked.append(Ranked(job.id, candidate, similarity))
     return sorted(ranked, key=lambda r: (-r.similarity, str(r.job_id)))
-
-
-def vector_distance(vector: list[float]) -> ColumnElement[float]:
-    """Cosine distance in pgvector. The column is declared as JSON with a PostgreSQL variant, so
-    its vector operators are only available after telling SQLAlchemy the real type."""
-    column = type_coerce(JobEmbedding.embedding, Vector(EMBEDDING_DIMENSIONS))
-    distance: ColumnElement[float] = column.cosine_distance(vector)
-    return distance
-
-
-def cosine(a: list[float], b: list[float]) -> float:
-    norm = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(x * x for x in b))
-    return sum(x * y for x, y in zip(a, b, strict=True)) / norm if norm else 0.0

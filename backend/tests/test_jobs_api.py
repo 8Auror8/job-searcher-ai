@@ -14,8 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.api import deps
 from app.core.config import Settings
 from app.core.db import utcnow
-from app.models import EMBEDDING_DIMENSIONS, AiUsage, Consent, Job, JobEmbedding, JobMatch, MatchRun
-from app.services.matching.embeddings import EmbeddingError, InputType
+from app.models import AiUsage, Consent, Job, JobMatch, MatchRun
 from app.services.matching.scoring import Explanation, Point, ScoreResult, ScoringError
 from app.services.matching.service import RUN_TIMEOUT, MatchRunner
 from tests.conftest import FakeMailer, csrf, login, register_and_verify
@@ -42,25 +41,6 @@ class FakeScorer:
 
 
 @dataclass
-class FakeEmbedder:
-    """Two meaningful dimensions: "python" and "design"."""
-
-    model: str = "fake-embedding"
-    fail_documents: bool = False
-    fail_all: bool = False
-    texts: list[str] = field(default_factory=list)
-
-    async def embed(self, texts: list[str], input_type: InputType) -> list[list[float]]:
-        if self.fail_all or (self.fail_documents and input_type == "document"):
-            raise EmbeddingError("HTTP 429")
-        self.texts += texts
-        rest = [0.0] * (EMBEDDING_DIMENSIONS - 3)
-        return [
-            [float("python" in t.lower()), float("design" in t.lower()), 0.1, *rest] for t in texts
-        ]
-
-
-@dataclass
 class Stack:
     """The pieces of the run that tests control."""
 
@@ -68,7 +48,6 @@ class Stack:
     runner: MatchRunner
     source: FakeSource
     scorer: FakeScorer
-    embedder: FakeEmbedder
     settings: Settings
 
     async def run(self, **body: Any) -> dict[str, Any]:
@@ -114,13 +93,13 @@ async def stack(
             posting("3", title="Designer", description="Design things", remote="unknown"),
         ],
     )
-    scorer, embedder = FakeScorer(), FakeEmbedder()
-    runner = MatchRunner(session_factory, [source], scorer, embedder, settings)
+    scorer = FakeScorer()
+    runner = MatchRunner(session_factory, [source], scorer, settings)
     app = client._transport.app  # type: ignore[attr-defined]
     app.dependency_overrides[deps.get_match_runner] = lambda: runner
     await register_and_verify(client, mailer)
     await login(client)
-    yield Stack(client, runner, source, scorer, embedder, settings)
+    yield Stack(client, runner, source, scorer, settings)
 
 
 async def count(sessions: Sessions, model: Any) -> int:
@@ -151,11 +130,9 @@ async def test_run_scores_offers_and_lists_them_with_attribution(stack: Stack) -
 async def test_second_run_does_not_pay_twice(stack: Stack, session_factory: Sessions) -> None:
     await stack.save_cv()
     await stack.run()
-    embedded = len(stack.embedder.texts)
     run = await stack.run()
     assert (run["status"], run["total"]) == ("done", 0)
     assert len(stack.scorer.offers) == 3
-    assert len(stack.embedder.texts) == embedded + 1  # only the candidate
     assert await count(session_factory, JobMatch) == 3
 
 
@@ -283,21 +260,6 @@ async def test_unselected_sources_are_not_called(stack: Stack) -> None:
 # ── Failures and limits ────────────────────────────────────────────────
 
 
-async def test_without_voyage_keywords_are_used(stack: Stack, session_factory: Sessions) -> None:
-    await stack.save_cv()
-    stack.runner.embedder = None
-    assert (await stack.run())["scored"] == 3
-    assert await count(session_factory, JobEmbedding) == 0
-
-
-@pytest.mark.parametrize("failure", ["fail_all", "fail_documents"])
-async def test_voyage_failures_do_not_stop_the_run(stack: Stack, failure: str) -> None:
-    await stack.save_cv()
-    setattr(stack.embedder, failure, True)
-    run = await stack.run()
-    assert (run["status"], run["scored"]) == ("done", 3)
-
-
 async def test_run_stops_after_one_failed_call_when_claude_is_down(
     stack: Stack, session_factory: Sessions
 ) -> None:
@@ -376,7 +338,7 @@ async def test_run_preconditions(stack: Stack, session_factory: Sessions) -> Non
 async def test_consent_to_an_older_policy_is_not_enough(
     stack: Stack, session_factory: Sessions
 ) -> None:
-    """Consents given before Voyage was added do not cover sending data to it."""
+    """A consent to an older privacy policy does not cover the current one."""
     cv_id = await stack.save_cv()
     async with session_factory() as session:
         user_id = await _user_id(session, cv_id)
@@ -384,7 +346,7 @@ async def test_consent_to_an_older_policy_is_not_enough(
         await session.commit()
     resp = await stack.client.post("/api/jobs/runs", json={}, headers=csrf(stack.client))
     assert resp.json()["error"]["code"] == "consent_required"
-    assert stack.embedder.texts == []
+    assert stack.scorer.offers == []
     assert (await stack.run(consent=True))["status"] == "done"
 
 

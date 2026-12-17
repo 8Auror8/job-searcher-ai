@@ -50,7 +50,7 @@ Además, te avisa de las ofertas nuevas, te muestra estadísticas de tu búsqued
 | 🛡️ Administración | Roles `user` y `admin`. Pestaña **Usuarios**: totales, invitaciones por email y desactivación o eliminación de cuentas, sin acceso a los CVs. Pestaña **Logs**: avisos, errores y acciones de admin de los últimos 30 días |
 | 📄 CV | Subida de PDF o DOCX, **importación del PDF del perfil de LinkedIn**, extracción con IA, perfil editable y **varias versiones del CV** |
 | 🔎 Ofertas | Adzuna, Arbeitnow, Jobicy, Himalayas, RemoteOK, Greenhouse y Lever (y Jooble, Ashby y Personio cuando se confirmen), con normalización y deduplicación |
-| 🎯 Matching | Preselección semántica (embeddings y pgvector) y puntuación explicada con Claude |
+| 🎯 Matching | Preselección por palabras clave en el servidor y puntuación explicada con Claude |
 | ✍️ Candidaturas | Carta generada por IA, respuestas al formulario, CV adaptado a la oferta, enlace directo a la oferta y seguimiento de estados |
 | ⏰ Alertas | Búsquedas programadas diarias o semanales con resumen por email |
 | 📊 Estadísticas | Distribución del encaje, skills más pedidas frente a las tuyas, embudo de candidaturas y cobertura por fuente |
@@ -62,9 +62,8 @@ Además, te avisa de las ofertas nuevas, te muestra estadísticas de tu búsqued
 |---|---|---|
 | Frontend | React 18 + TypeScript + Vite, TailwindCSS, React Query, React Router y Recharts | Ecosistema maduro, tipado estricto y buena experiencia de desarrollo |
 | Backend | Python 3.12 + FastAPI, SQLAlchemy 2, Alembic y Pydantic v2 | Python es el ecosistema natural de la IA; FastAPI es asíncrono, tipado y genera la documentación OpenAPI |
-| Base de datos | PostgreSQL 16 + pgvector | Datos relacionales y búsqueda vectorial en un mismo motor |
+| Base de datos | PostgreSQL 16 | Datos relacionales y JSON en un mismo motor |
 | IA | Claude API: Haiku 5.5 para extraer y puntuar, Sonnet 5.5 para cartas, respuestas y sugerencias | Salida estructurada fiable y buen equilibrio entre coste y calidad |
-| Embeddings | Voyage AI | Buena calidad de búsqueda semántica y plan gratuito |
 | Email | Resend | Avisos de alertas |
 | Calidad | pytest, Vitest, Playwright (tests E2E), Ruff, mypy, ESLint, Prettier y pre-commit | |
 | CI/CD | GitHub Actions | Tests en cada PR, despliegue de `main` y cron de alertas |
@@ -76,14 +75,14 @@ La justificación completa está en la [ADR-0001](docs/adr/0001-stack-tecnologic
 
 ```
 ┌──────────────┐  HTTPS   ┌───────────────────┐      ┌──────────────────────┐
-│  React SPA   │ ───────► │   FastAPI (API)   │ ───► │ PostgreSQL + pgvector │
+│  React SPA   │ ───────► │   FastAPI (API)   │ ───► │ PostgreSQL            │
 │  (Vercel)    │          │     (Render)      │      │        (Neon)         │
 └──────────────┘          └─────────┬─────────┘      └──────────────────────┘
                                     │ tareas en segundo plano
                ┌────────────────────┼─────────────────────┐
                ▼                    ▼                     ▼
       ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐
-      │ Claude / Voyage  │  │  APIs de empleo  │  │ Resend (avisos) │
+      │    Claude API    │  │  APIs de empleo  │  │ Resend (avisos) │
       └─────────────────┘  └─────────────────┘  └─────────────────┘
                                     ▲
                      cron de GitHub Actions (alertas diarias)
@@ -101,11 +100,11 @@ jobpilot-ai/
 │   │   ├── core/           # configuración, seguridad y logging
 │   │   ├── models/         # modelos SQLAlchemy
 │   │   ├── schemas/        # esquemas Pydantic
-│   │   ├── cli/            # comandos: sync_jobs
+│   │   ├── cli/            # comandos: sync_jobs, eval_matching
 │   │   ├── data/           # empresas objetivo
 │   │   ├── services/       # cv_parser, linkedin_import, matching, jobs/, application_prep, suggestions, mailer
 │   │   ├── prompts/        # prompts versionados
-│   │   ├── eval/           # evaluación de la IA
+│   │   ├── evaluation/     # evaluación de la IA con datos inventados
 │   │   ├── repositories/
 │   │   └── workers/
 │   ├── alembic/
@@ -121,7 +120,7 @@ jobpilot-ai/
 └── README.md
 ```
 
-> Sprint 3, en curso: existen `backend/` (autenticación, CVs, extracción con IA, preferencias, descarga de ofertas en `services/jobs/` y encaje en `services/matching/`), `frontend/` y `docs/`. El panel de ofertas (`/app/jobs`) busca, puntúa y filtra; falta la evaluación del encaje. Las carpetas `eval/` y `e2e/` llegan en los siguientes sprints.
+> Sprint 3, en curso: existen `backend/` (autenticación, CVs, extracción con IA, preferencias, descarga de ofertas en `services/jobs/` y encaje en `services/matching/`), `frontend/` y `docs/`. El panel de ofertas (`/app/jobs`) busca, puntúa y filtra; la evaluación del encaje está en `backend/app/evaluation/` y sus resultados en [docs/evaluacion](docs/evaluacion/README.md). La carpeta `e2e/` llega en el Sprint 6.
 
 ## Instalación y ejecución
 
@@ -189,11 +188,11 @@ python -m app.cli.sync_jobs "python developer" "data analyst"
 | Frontend: unitarios y de componentes | Vitest + Testing Library | `cd frontend && npm test` |
 | Frontend: calidad | ESLint + Prettier + `tsc` | `npm run lint && npm run typecheck` |
 | End-to-end | Playwright | Sprint 6 |
-| Evaluación de la IA | Script propio | Sprints 3 y 4 |
+| Evaluación de la IA | Script propio con datos inventados ([docs/evaluacion](docs/evaluacion/README.md)) | `python -m app.cli.eval_matching --baseline-only` |
 
 **Estado actual (Sprint 3, en curso):**
-- Backend: 162 tests, 95 % de cobertura.
-- Frontend: 28 tests.
+- Backend: 204 tests, 96 % de cobertura.
+- Frontend: 40 tests.
 - La CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) exige cobertura ≥ 70 %, que las migraciones funcionen sobre PostgreSQL y una auditoría de dependencias sin vulnerabilidades.
 
 ## Seguridad y legalidad
@@ -242,7 +241,7 @@ Más detalle en [docs/legal.md](docs/legal.md) y, desde el Sprint 1, en `docs/se
 - [x] **Sprint 0** · Análisis, revisión legal y backlog
 - [x] **Sprint 1** · Diseño, repositorio, CI, autenticación y despliegue
 - [x] **Sprint 2** · CV, versiones e importación de LinkedIn
-- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes, encaje, panel y administración de cuentas hechos; falta la evaluación)
+- [ ] **Sprint 3** · Ofertas y matching (en curso: fuentes, encaje, panel, administración de cuentas y evaluación hechos: Spearman 0,74, OE3 cumplido; Voyage descartado, ADR-0008)
 - [ ] **Sprint 4** · Preparación de candidaturas y evaluación de la IA
 - [ ] **Sprint 5** · Alertas, estadísticas, sugerencias y descarga del CV en PDF
 - [ ] **Sprint 6** · Calidad y seguridad

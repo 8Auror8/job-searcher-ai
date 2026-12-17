@@ -1,6 +1,6 @@
 # ADR-0006: Encaje de ofertas con Voyage y Claude
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado. Los puntos 2 y 3 y la parte de Voyage quedan **sustituidos por el [ADR-0008](0008-preseleccion-sin-voyage.md)** (17/12/2026): ya no se usa Voyage y la preselección es siempre por palabras clave.
 - **Fecha:** 16/12/2026 (Sprint 3)
 - **Cambia:** la cola de tareas prevista en el [ADR-0001](0001-stack-tecnologico.md)
 

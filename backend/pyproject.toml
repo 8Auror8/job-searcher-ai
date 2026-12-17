@@ -9,7 +9,7 @@ dependencies = [
   "uvicorn[standard]>=0.34",
   "sqlalchemy[asyncio]>=2.0.40,<2.1",
   "asyncpg>=0.30,<0.31",
-  "pgvector>=0.5,<0.6",
+  "pgvector>=0.5,<0.6",  # only for the migration history: no table uses vectors since ADR-0008
   "aiosqlite>=0.21,<0.22",
   "alembic>=1.15,<1.17",
   "pydantic-settings>=2.8,<3",
@@ -43,7 +43,7 @@ build-backend = "setuptools.build_meta"
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["prompts/*.md", "data/*.toml"]
+app = ["prompts/*.md", "data/*.toml", "evaluation/data/*.json"]
 
 [tool.ruff]
 line-length = 100

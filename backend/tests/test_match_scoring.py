@@ -1,6 +1,5 @@
-"""Texts sent to each provider, Voyage client and Claude scorer. No test touches the network."""
+"""Texts sent to Claude, keyword preselection and the Claude scorer. No test touches the network."""
 
-import json
 import uuid
 from types import SimpleNamespace
 from typing import Any
@@ -8,14 +7,11 @@ from typing import Any
 import anthropic
 import httpx
 import pytest
-from sqlalchemy import select
-from sqlalchemy.dialects import postgresql
 
 from app.core.config import Settings
 from app.core.db import utcnow
-from app.models import EMBEDDING_DIMENSIONS, Job
+from app.models import Job
 from app.schemas.cv import CvProfile, Education, Experience, PreferencesData
-from app.services.matching.embeddings import EmbeddingError, VoyageEmbedder
 from app.services.matching.scoring import (
     MAX_SCORE_IF_LOCATION_EXCLUDED,
     ClaudeJobScorer,
@@ -23,10 +19,8 @@ from app.services.matching.scoring import (
     ScoringError,
     check_output,
 )
-from app.services.matching.service import cosine, vector_distance
 from app.services.matching.texts import (
     KeywordRanker,
-    candidate_for_embedding,
     candidate_for_scoring,
     job_for_scoring,
     search_roles,
@@ -66,15 +60,6 @@ def make_job(**values: Any) -> Job:
 
 
 # ── Data minimisation ──────────────────────────────────────────────────
-
-
-def test_voyage_only_receives_titles_skills_and_years() -> None:
-    text = candidate_for_embedding(PROFILE, PREFS)
-    assert text == (
-        "Roles: Python Developer, Senior Backend Developer, Backend Developer\n"
-        "Skills: Python, FastAPI, PostgreSQL\n"
-        "Years of experience: 6"
-    )
 
 
 def test_claude_does_not_receive_contact_details() -> None:
@@ -217,60 +202,3 @@ async def test_claude_failures_become_scoring_errors(settings: Settings, result:
     claude, _ = scorer(settings, result)
     with pytest.raises(ScoringError):
         await claude.score("cv", "offer")
-
-
-# ── Voyage client ──────────────────────────────────────────────────────
-
-
-def voyage(reply: httpx.Response | Exception, seen: list[httpx.Request]) -> VoyageEmbedder:
-    def handler(request: httpx.Request) -> httpx.Response:
-        seen.append(request)
-        if isinstance(reply, Exception):
-            raise reply
-        return reply
-
-    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    return VoyageEmbedder("secret-key", "voyage-4-lite", 2, client)
-
-
-async def test_voyage_request_and_order() -> None:
-    seen: list[httpx.Request] = []
-    data = [{"index": 1, "embedding": [0, 1]}, {"index": 0, "embedding": [1, 0]}]
-    reply = httpx.Response(200, json={"data": data, "usage": {"total_tokens": 4}})
-    assert await voyage(reply, seen).embed(["a", "b"], "document") == [[1, 0], [0, 1]]
-    body = json.loads(seen[0].content)
-    assert body["input"] == ["a", "b"]
-    assert (body["output_dimension"], body["input_type"]) == (2, "document")
-    assert seen[0].headers["authorization"] == "Bearer secret-key"
-
-
-@pytest.mark.parametrize(
-    "reply",
-    [
-        httpx.Response(429),
-        httpx.Response(200, text="oops"),
-        httpx.Response(200, json={"data": []}),
-        httpx.Response(200, json={"data": [{"index": 0, "embedding": [1, 2, 3]}]}),
-        httpx.ConnectError("down"),
-    ],
-)
-async def test_voyage_errors(reply: Any) -> None:
-    with pytest.raises(EmbeddingError) as error:
-        await voyage(reply, []).embed(["a"], "query")
-    assert "secret-key" not in str(error.value)
-
-
-# ── Similarity ─────────────────────────────────────────────────────────
-
-
-def test_postgresql_uses_the_pgvector_operator() -> None:
-    """Local tests run on SQLite, so at least the SQL of the other branch is checked here."""
-    distance = vector_distance([0.1] * EMBEDDING_DIMENSIONS)
-    sql = str(select(distance).order_by(distance).compile(dialect=postgresql.dialect()))
-    assert "job_embeddings.embedding <=>" in sql
-
-
-def test_cosine() -> None:
-    assert cosine([1, 0], [2, 0]) == pytest.approx(1)
-    assert cosine([1, 0], [0, 1]) == 0
-    assert cosine([0, 0], [1, 1]) == 0

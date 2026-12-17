@@ -116,11 +116,11 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 |---|---|
 | Base jurídica | Consentimiento explícito (art. 6.1.a) al subir el CV o el PDF de LinkedIn y al activar alertas por email. Es granular y revocable. Queda ligado a la versión de la política: al añadir un proveedor se pide de nuevo. |
 | Datos tratados | Identificación y contacto, CV (formación, experiencia, skills), preferencias, historial de candidaturas. **No** se piden datos de categorías especiales; las preguntas demográficas opcionales de los formularios nunca las rellena la IA. |
-| Minimización | Solo se extrae del CV lo necesario para el matching. Los logs no guardan el contenido del CV. Voyage solo recibe puestos, habilidades y años de experiencia; Anthropic recibe el perfil sin nombre ni contacto al puntuar ofertas ([ADR-0006](adr/0006-encaje-de-ofertas.md)). |
-| Encargados del tratamiento | Anthropic (Claude API), Voyage AI (embeddings), Neon (BD), Render y Vercel (hosting) y Resend (email). Google solo interviene en el login y no recibe datos del CV. Todos se documentan en la política de privacidad, incluidas las transferencias internacionales. |
+| Minimización | Solo se extrae del CV lo necesario para el matching. Los logs no guardan el contenido del CV. La preselección de ofertas se hace en nuestro servidor, sin enviar datos a terceros; Anthropic recibe el perfil sin nombre ni contacto al puntuar ofertas ([ADR-0006](adr/0006-encaje-de-ofertas.md) y [ADR-0008](adr/0008-preseleccion-sin-voyage.md)). |
+| Encargados del tratamiento | Anthropic (Claude API), Neon (BD), Render y Vercel (hosting) y Resend (email). Google solo interviene en el login y no recibe datos del CV. Todos se documentan en la política de privacidad, incluidas las transferencias internacionales. |
 | Acceso de administración | Las cuentas con rol de admin ven email, estado, fechas y número de CVs de cada cuenta, nunca el contenido de los CVs, las preferencias ni las ofertas. Pueden invitar, desactivar y eliminar cuentas; cada acción queda registrada sin datos personales ([ADR-0007](adr/0007-roles-y-administracion.md)). Debe mencionarse en la política de privacidad. |
 | Registros técnicos (logs) | Avisos, errores y acciones de admin, con identificadores internos y códigos, sin emails ni contenido. Se conservan 30 días para mantener la seguridad y el funcionamiento del servicio (interés legítimo) y solo los ven los admins. |
-| Derechos | Acceso y portabilidad (exportar en JSON), rectificación (perfil editable) y supresión (borrar cuenta, CVs, embeddings y tokens). |
+| Derechos | Acceso y portabilidad (exportar en JSON), rectificación (perfil editable) y supresión (borrar cuenta, CVs, ofertas puntuadas y tokens). |
 | Conservación | Los CVs se conservan mientras la cuenta esté activa; las cuentas inactivas se avisan a los 12 meses y se borran a los 13. |
 | Decisiones automatizadas (art. 22) | La IA **recomienda**; la decisión de aplicar es siempre del usuario. La puntuación de encaje va acompañada de una explicación. |
 | Comunicaciones (LSSI) | Los emails de alertas requieren alta voluntaria e incluyen baja con un clic (enlace firmado). |
@@ -141,7 +141,7 @@ Crear una app "para InfoJobs" separada pero conectada al agregador **se descarta
 - [ ] Pedir a Jooble que confirme por escrito lo que su página no aclara: guardar resultados en caché, puntuarlos con IA y mostrarlos junto a otras fuentes.
 - [x] Al programar el adaptador de Jooble (16/12/2026): usar `https://es.jooble.org/api/{key}` (su ejemplo usa HTTP sin cifrar) y ocultar la URL en los logs, porque la key va en la ruta.
 - [ ] Confirmar la autenticación y las condiciones de Recruitee, y si Ashby y Personio admiten la lectura por terceros.
-- [ ] Decidir si se desactiva en Voyage el uso de los datos para entrenar (está activado por defecto y desactivarlo exige un método de pago). Mientras tanto, no poner su clave en producción.
+- [x] Voyage usaba por defecto los datos para entrenar y desactivarlo exigía un método de pago: se decidió prescindir de él (17/12/2026, [ADR-0008](adr/0008-preseleccion-sin-voyage.md)).
 - [ ] Antes de HU-504: revisar las condiciones de la API de bots de Telegram y añadir Telegram a los encargados del tratamiento.
 - [ ] Redactar la política de privacidad y los textos de consentimiento (Sprint 5).
 - [ ] Revisión final de todas las condiciones (Sprint 6).

@@ -9,9 +9,8 @@
 flowchart LR
     U[Navegador] -->|HTTPS| V[Vercel<br/>React SPA]
     V -->|/api/* rewrite<br/>mismo origen| A[Render<br/>FastAPI]
-    A --> DB[(Neon<br/>PostgreSQL + pgvector)]
+    A --> DB[(Neon<br/>PostgreSQL)]
     A --> C[Claude API]
-    A --> VO[Voyage AI]
     A --> J[APIs de empleo]
     A --> R[Resend]
     GH[GitHub Actions cron] -->|POST /api/internal/run-alerts| A
@@ -101,7 +100,6 @@ erDiagram
         string name
         string origin "upload | linkedin_pdf | tailored"
         bool is_primary
-        vector embedding
     }
     JOBS {
         uuid id PK
@@ -110,7 +108,6 @@ erDiagram
         string url
         string title
         text description
-        vector embedding
     }
     JOB_MATCHES {
         uuid id PK
@@ -280,17 +277,14 @@ Tablas nuevas: `jobs`, `source_syncs` (última consulta) y `source_quotas` (llam
 flowchart LR
     R[POST /jobs/runs] --> S[Descargar ofertas<br/>ver 4.4]
     S --> F[Filtrar por preferencias,<br/>estado y repetidas]
-    F --> V{¿Voyage<br/>disponible?}
-    V -->|sí| P[Similitud con pgvector]
-    V -->|no| K[Coincidencia de<br/>puesto y habilidades]
-    P --> T[20 mejores sin<br/>puntuación vigente]
-    K --> T
+    F --> K[Coincidencia de<br/>puesto y habilidades<br/>en nuestro servidor]
+    K --> T[20 mejores sin<br/>puntuación vigente]
     T --> C[Claude puntúa<br/>cada oferta]
     C --> G[Retirar puntos<br/>sin cita literal]
     G --> M[(job_matches)]
 ```
 
-Decisiones, datos enviados y coste en el [ADR-0006](adr/0006-encaje-de-ofertas.md). Tablas nuevas: `job_embeddings` (aparte de `jobs`, para no cargar vectores al listar), `job_matches` y `match_runs`. Los vectores del CV no se guardan.
+Decisiones, datos enviados y coste en el [ADR-0006](adr/0006-encaje-de-ofertas.md); la preselección sin Voyage, en el [ADR-0008](adr/0008-preseleccion-sin-voyage.md). Tablas nuevas: `job_matches` y `match_runs` (la tabla `job_embeddings` se creó y se borró después).
 
 ## 5. Pantallas (wireframes de baja fidelidad)
 

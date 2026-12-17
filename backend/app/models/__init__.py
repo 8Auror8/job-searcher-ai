@@ -5,7 +5,6 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     JSON,
     Boolean,
@@ -262,24 +261,6 @@ class SourceQuota(Base):
     calls: Mapped[int] = mapped_column(Integer, default=0)
 
 
-EMBEDDING_DIMENSIONS = 512
-# pgvector on PostgreSQL, JSON elsewhere (SQLite in local dev/tests).
-VectorType = JSON().with_variant(Vector(EMBEDDING_DIMENSIONS), "postgresql")
-
-
-class JobEmbedding(Base):
-    """Vector of an offer, apart from `jobs` to keep its rows light."""
-
-    __tablename__ = "job_embeddings"
-
-    job_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True
-    )
-    model: Mapped[str] = mapped_column(String(60))
-    text_hash: Mapped[str] = mapped_column(String(64))  # re-embed only when the offer changes
-    embedding: Mapped[Any] = mapped_column(VectorType)
-
-
 class MatchState(StrEnum):
     NEW = "new"
     SAVED = "saved"
@@ -337,7 +318,6 @@ class MatchRun(Base):
 
 
 __all__ = [
-    "EMBEDDING_DIMENSIONS",
     "AiUsage",
     "Base",
     "Consent",
@@ -346,7 +326,6 @@ __all__ = [
     "CvVersion",
     "ExtractionStatus",
     "Job",
-    "JobEmbedding",
     "JobMatch",
     "LogEvent",
     "MatchRun",

@@ -45,7 +45,7 @@ Los grandes modelos de lenguaje (LLM) permiten hoy entender un CV y una oferta c
 | **Candidato** (usuario registrado) | Sube su CV o su perfil de LinkedIn, revisa las ofertas, prepara candidaturas con la IA, las envía en la web original y consulta estadísticas. |
 | **Visitante** | Ve la página de inicio y puede registrarse o iniciar sesión. |
 | **Planificador** (sistema) | Lanza las búsquedas programadas a diario. |
-| **Servicios externos** | Claude API, Voyage AI, APIs de empleo, Google OAuth (solo login) y Resend. |
+| **Servicios externos** | Claude API, APIs de empleo, Google OAuth (solo login) y Resend. |
 | **Administrador** | Cuenta con el rol `admin`, concedido solo por configuración (`ADMIN_EMAILS`). Desde la sección «Administración» ve cuántos usuarios hay, invita, desactiva y elimina cuentas, sin acceder al contenido de los CVs ni a las ofertas ([ADR-0007](adr/0007-roles-y-administracion.md)). Las fuentes activas y la lista de empresas se siguen gestionando por configuración. |
 
 ## 5. Requisitos funcionales
@@ -79,7 +79,7 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 |---|---|---|
 | RF-20 | Buscar ofertas en las fuentes activas según las preferencias | M |
 | RF-21 | Normalizar las ofertas a un modelo común y eliminar duplicados entre fuentes | M |
-| RF-22 | Preseleccionar ofertas por similitud semántica (embeddings) | M |
+| RF-22 | Preseleccionar las ofertas más parecidas al perfil antes de puntuarlas (por palabras clave, ADR-0008) | M |
 | RF-23 | Puntuar cada oferta preseleccionada (0–100) con IA, explicando los puntos fuertes y las carencias | M |
 | RF-24 | Proponer la versión del CV que mejor encaja con cada oferta | M |
 | RF-25 | Listar las ofertas recomendadas con filtros (puntuación, fuente, modalidad, fecha) y la atribución de su origen | M |
@@ -133,7 +133,7 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 1. El candidato sube su CV, o el PDF de su perfil de LinkedIn, y acepta el consentimiento.
 2. El sistema extrae el perfil y lo muestra para revisarlo.
 3. El candidato corrige lo que haga falta y define sus preferencias.
-4. El sistema busca en las fuentes, preselecciona con embeddings y puntúa con Claude.
+4. El sistema busca en las fuentes, preselecciona por palabras clave y puntúa con Claude.
 5. El candidato ve las ofertas ordenadas por encaje, cada una con su explicación.
 
 *Alternativas:*
@@ -170,7 +170,7 @@ Prioridad según MoSCoW: **M** = Must (imprescindible), **S** = Should (debería
 User 1─* CvVersion (origin: upload | linkedin_pdf | tailored) 1─1 CvProfile
 User 1─1 Preferences
 User 1─* JobAlert 1─* AlertRun
-Job (normalizada, con source, external_id, url y embedding) *─* User  →  JobMatch (score, explanation, best_cv_version)
+Job (normalizada, con source, external_id y url) *─* User  →  JobMatch (score, explanation, best_cv_version)
 JobMatch 1─0..1 Application (status, cover_letter, form_answers, notes, status_history[])
 CvVersion 1─* CvSuggestion
 Source (name, enabled, attribution), TrackedCompany (ats, slug)
@@ -186,7 +186,7 @@ El diseño detallado (ERD y diagramas de secuencia) se hace en el Sprint 1.
 | R1 | Las condiciones de las plataformas impiden el envío automático | **Confirmado → resuelto** | — | Se elimina el envío en nombre del usuario ([ADR-0003](adr/0003-sin-envio-automatico.md)) |
 | R2 | Cobertura de ofertas insuficiente en España sin LinkedIn ni InfoJobs, y con Adzuna limitada a 25 llamadas de prueba | Alta | Alto | Pedir acceso académico a Adzuna y la key de Jooble; agregadores (Adzuna, Jooble) + plataformas de selección con una lista amplia de empresas; medir la cobertura por fuente en la evaluación |
 | R3 | Una API de empleo cambia, cae o limita el uso | Media | Medio | Patrón adapter, varias fuentes, caché, tests con mocks |
-| R4 | El coste de la IA supera el presupuesto | Baja | Medio | Haiku, filtro previo con embeddings, caché de prompts, topes y alerta de gasto |
+| R4 | El coste de la IA supera el presupuesto | Baja | Medio | Haiku, preselección local por palabras clave, caché de prompts, topes y alerta de gasto |
 | R5 | Calidad del matching insuficiente | Media | Alto | Conjunto de evaluación desde el Sprint 3 e iteración de prompts |
 | R6 | Desviación del calendario de 15 semanas | Media | Alto | Tests a la vez que el código; recorte ordenado (RF-44 y RF-46 primero) |
 | R7 | *Prompt injection* desde ofertas o CVs | Media | Alto | Separar datos e instrucciones, salida estructurada validada; la IA no tiene herramientas con efectos externos |

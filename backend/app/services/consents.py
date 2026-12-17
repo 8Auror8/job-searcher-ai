@@ -9,7 +9,8 @@ from app.core.errors import AppError
 from app.models import Consent, ConsentKind
 
 # Changing who receives the data needs a new version, and so a new consent.
-# 2026-12: Voyage AI added.
+# 2026-12: Voyage AI added; later removed (ADR-0008). Removing a recipient narrows the
+# processing, so consents to this version stay valid and the version is kept.
 PRIVACY_POLICY_VERSION = "2026-12"
 
 

@@ -144,7 +144,8 @@ describe('Jobs page', () => {
 
     const accept = await screen.findByRole('button', { name: 'Aceptar y buscar' });
     expect(accept).toBeDisabled();
-    expect(screen.getByText(/podría usarlos para entrenar/)).toBeVisible();
+    expect(screen.getByText(/sin enviar tus datos a nadie/)).toBeVisible();
+    expect(screen.queryByText(/Voyage/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: /Doy mi consentimiento/ }));
     await userEvent.click(accept);
 

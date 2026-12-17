@@ -1,9 +1,8 @@
-"""What we tell each AI provider about the candidate and the offers (data minimisation, ADR-0006).
+"""What the AI provider sees of the candidate and the offers (data minimisation, ADR-0006/0008).
 
-- Voyage (embeddings) only gets job titles, skills and years of experience. By default it may use
-  submitted content to train its models, so it never receives names, contact details, employers,
-  schools, locations or free text from the CV.
-- Claude (scoring) gets the professional profile without name, email, phone or links.
+- Claude (scoring) is the only provider: it gets the professional profile without name, email,
+  phone or links.
+- The preselection runs on our server with keywords (ADR-0008): nothing leaves it.
 """
 
 import hashlib
@@ -14,7 +13,6 @@ from app.models import Job
 from app.schemas.cv import CvProfile, PreferencesData
 from app.services.jobs.normalize import fold
 
-_EMBED_DESCRIPTION_CHARS = 1500
 _SCORE_DESCRIPTION_CHARS = 12_000
 _LEXICAL_DESCRIPTION_CHARS = 3000
 
@@ -36,18 +34,6 @@ def search_roles(profile: CvProfile, preferences: PreferencesData) -> list[str]:
     return []
 
 
-def candidate_for_embedding(profile: CvProfile, preferences: PreferencesData) -> str:
-    """Professional keywords only. The headline is left out because people often write their
-    employer in it ("Backend Developer at Acme")."""
-    titles = dict.fromkeys(
-        [*search_roles(profile, preferences), *(e.title for e in profile.experience)]
-    )
-    lines = [f"Roles: {', '.join(titles)}", f"Skills: {', '.join(profile.skills)}"]
-    if profile.total_years_experience is not None:
-        lines.append(f"Years of experience: {profile.total_years_experience:g}")
-    return "\n".join(lines)
-
-
 def candidate_for_scoring(profile: CvProfile, preferences: PreferencesData) -> str:
     data = {
         "profile": profile.model_dump(
@@ -63,11 +49,6 @@ def candidate_for_scoring(profile: CvProfile, preferences: PreferencesData) -> s
 
 
 # ── Offers ─────────────────────────────────────────────────────────────
-
-
-def job_for_embedding(job: Job) -> str:
-    parts = [job.title, ", ".join(job.tags), job.description[:_EMBED_DESCRIPTION_CHARS]]
-    return "\n".join(p for p in parts if p)
 
 
 def job_for_scoring(job: Job) -> str:
@@ -100,8 +81,8 @@ def _title_words(title: str) -> set[str]:
 
 
 class KeywordRanker:
-    """Cheap similarity between 0 and 1. It replaces embeddings when Voyage is not available and
-    decides which offers are embedded first when its rate limit is low."""
+    """Cheap similarity between 0 and 1 that decides which offers Claude scores (ADR-0008).
+    It runs locally, so no CV data leaves the server for the preselection."""
 
     def __init__(self, roles: Iterable[str], skills: Iterable[str]) -> None:
         self.roles = [words for r in roles if (words := _title_words(r))]

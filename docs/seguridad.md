@@ -68,7 +68,7 @@ En producción la API está **cerrada por defecto**: responde 503 a todo (acceso
 | `JWT_SECRET` | Variable de entorno en Render (≥ 32 bytes aleatorios) |
 | `DATABASE_URL` | Variable de entorno en Render (Neon) |
 | `GOOGLE_CLIENT_SECRET` | Variable de entorno en Render |
-| `RESEND_API_KEY`, `ANTHROPIC_API_KEY`, `VOYAGE_API_KEY` | Variables de entorno en Render |
+| `RESEND_API_KEY`, `ANTHROPIC_API_KEY` | Variables de entorno en Render |
 
 `.env` está en `.gitignore`. El repositorio solo contiene `.env.example`, sin valores reales.
 

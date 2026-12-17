@@ -91,9 +91,7 @@ function UploadPanel({ fromLinkedin, onClose }: { fromLinkedin: boolean; onClose
         />
         <span>
           Doy mi consentimiento para que OneJobHub analice mi CV con IA (Anthropic) y lo compare con
-          ofertas. Para comparar, Voyage AI recibe solo mis puestos, habilidades y años de
-          experiencia, y podría usarlos para entrenar sus modelos. No guardamos el archivo original,
-          solo su texto y el perfil.{' '}
+          ofertas. No guardamos el archivo original, solo su texto y el perfil.{' '}
           <Link className="text-brand-600 underline" to="/privacy" target="_blank">
             Más información
           </Link>

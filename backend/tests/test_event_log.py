@@ -70,7 +70,7 @@ async def test_admin_actions_are_an_audit_trail(client: AsyncClient, mailer: Fak
         "/api/admin/users", json={"email": "new@example.com"}, headers=csrf(client)
     )
     assert resp.status_code == 201
-    log.warning("embeddings_unavailable", reason="quota")
+    log.warning("ai_rate_limited", feature="job_match")
 
     info = (await get_logs(client, level="info"))["items"]
     assert [i["event"] for i in info] == ["admin_action"]
@@ -78,7 +78,7 @@ async def test_admin_actions_are_an_audit_trail(client: AsyncClient, mailer: Fak
     assert info[0]["details"]["email_sent"] is True
     assert "email" not in info[0]["details"]
     assert [i["event"] for i in (await get_logs(client, level="warning"))["items"]] == [
-        "embeddings_unavailable"
+        "ai_rate_limited"
     ]
     assert (await client.get("/api/admin/logs", params={"level": "debug"})).status_code == 422
 
