@@ -12,9 +12,9 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { to: '/app', label: 'Inicio', end: true },
+  { to: '/app/preferences', label: 'Preferencias' },
   { to: '/app/jobs', label: 'Ofertas' },
   { to: '/app/cvs', label: 'Mis CVs' },
-  { to: '/app/preferences', label: 'Preferencias' },
   { to: '/app/applications', label: 'Candidaturas', soon: 'Sprint 4' },
   { to: '/app/alerts', label: 'Alertas', soon: 'Sprint 5' },
   { to: '/app/stats', label: 'Estadísticas', soon: 'Sprint 5' },
@@ -40,17 +40,27 @@ function AdminNavGroup() {
   }, [inside]);
 
   return (
-    <div className="flex gap-1 md:flex-col">
+    <div className="flex gap-1 rounded-xl bg-amber-50 p-1 ring-1 ring-amber-800/20 md:mt-3 md:flex-col">
       <button
         type="button"
         aria-expanded={open}
         aria-controls="admin-nav"
         onClick={() => setOpen((o) => !o)}
         className={`flex items-center justify-between gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm ${
-          inside ? 'font-semibold text-brand-700' : 'text-slate-700'
-        } hover:bg-slate-100`}
+          inside ? 'font-semibold' : 'font-medium'
+        } text-amber-800 hover:bg-amber-800/10`}
       >
-        Administración
+        <span className="flex items-center gap-2">
+          <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 shrink-0">
+            <path
+              d="M10 2l6 2.5v4.5c0 4-2.6 7.2-6 8.5-3.4-1.3-6-4.5-6-8.5V4.5L10 2z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+          </svg>
+          Administración
+        </span>
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
@@ -122,35 +132,99 @@ export function AppLayout() {
   );
 }
 
+interface Step {
+  title: string;
+  text: string;
+  link?: { to: string; label: string };
+  soon?: boolean;
+}
+
+/** The real order of a job search in OneJobHub, explained in plain words. */
+const STEPS: Step[] = [
+  {
+    title: 'Sube tu CV',
+    text: 'Es lo primero. Sube tu CV o el PDF de tu perfil de LinkedIn y la IA lo convertirá en un perfil que puedes revisar y corregir. Con él sabremos qué ofertas encajan contigo.',
+    link: { to: '/app/cvs', label: 'Ir a Mis CVs' },
+  },
+  {
+    title: 'Cuéntanos qué buscas',
+    text: 'Indica el puesto, la ubicación y la modalidad que prefieres. Si no pones ningún puesto, intentaremos deducirlo de tu CV.',
+    link: { to: '/app/preferences', label: 'Ir a Preferencias' },
+  },
+  {
+    title: 'Descubre tus ofertas',
+    text: 'Buscamos en varias fuentes de empleo y puntuamos cada oferta de 0 a 100 según tu CV, explicándote por qué encaja. Guarda las que te interesen y descarta el resto.',
+    link: { to: '/app/jobs', label: 'Ir a Ofertas' },
+  },
+  {
+    title: 'Prepara tu candidatura',
+    text: 'Elige qué versión de tu CV quieres usar. La IA te sugerirá cómo adaptarla a la oferta y te preparará la carta de presentación.',
+    soon: true,
+  },
+  {
+    title: 'Envíala en la web de la oferta',
+    text: 'Te llevamos a la oferta original y la envías tú. OneJobHub nunca envía nada en tu nombre.',
+    soon: true,
+  },
+  {
+    title: 'Sigue tus candidaturas',
+    text: 'Apunta en qué punto está cada una (enviada, entrevista, oferta recibida…) y añade tus notas, todo en un mismo sitio.',
+    soon: true,
+  },
+];
+
 export function DashboardPage() {
   const { data: user } = useCurrentUser();
   return (
-    <section className="space-y-4">
-      <h1 className="text-2xl font-semibold">Hola, {user?.email}</h1>
-      <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <h2 className="font-semibold">Primeros pasos</h2>
-        <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-slate-700">
-          <li>
-            <Link className="text-brand-600 underline" to="/app/cvs">
-              Sube tu CV o el PDF de tu perfil de LinkedIn
-            </Link>
-            .
-          </li>
-          <li>
-            <Link className="text-brand-600 underline" to="/app/preferences">
-              Indica qué tipo de puesto buscas
-            </Link>
-            .
-          </li>
-          <li>
-            <Link className="text-brand-600 underline" to="/app/jobs">
-              Revisa las ofertas que mejor encajan contigo
-            </Link>
-            .
-          </li>
-          <li>Prepara tu candidatura con IA y envíala en la web de la oferta.</li>
-        </ol>
+    <section className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Hola, {user?.email}</h1>
+        <p className="mt-1 text-slate-600">
+          OneJobHub reúne tu búsqueda de empleo en un solo lugar: tus CVs, las ofertas que encajan
+          contigo y tus candidaturas. Así funciona, paso a paso:
+        </p>
       </div>
+      <ol className="space-y-3">
+        {STEPS.map((step, index) => (
+          <li
+            key={step.title}
+            className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-5"
+          >
+            <span
+              aria-hidden="true"
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                step.soon ? 'bg-slate-100 text-slate-600' : 'bg-brand-600 text-white'
+              }`}
+            >
+              {index + 1}
+            </span>
+            <div className="min-w-0 space-y-1">
+              <h2 className="flex flex-wrap items-center gap-2 font-semibold">
+                <span className="sr-only">Paso {index + 1}: </span>
+                {step.title}
+                {step.soon && (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                    Próximamente
+                  </span>
+                )}
+              </h2>
+              <p className="text-sm text-slate-700">{step.text}</p>
+              {step.link && (
+                <Link
+                  to={step.link.to}
+                  className="inline-block pt-1 text-sm font-medium text-brand-600 underline"
+                >
+                  {step.link.label}
+                </Link>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="rounded-2xl bg-brand-50 p-4 text-sm text-brand-700">
+        <strong>Muy pronto:</strong> alertas diarias por email con las ofertas nuevas que encajen
+        contigo, para que no tengas que buscar cada día.
+      </p>
     </section>
   );
 }

@@ -72,7 +72,7 @@ export function AdminLogsPage() {
               key={f.value}
               type="button"
               aria-pressed={level === f.value}
-              className={`${smallButton} ${level === f.value ? 'border-brand-600 font-semibold text-brand' : ''}`}
+              className={`${smallButton} ${level === f.value ? 'border-brand-600 font-semibold text-brand-600' : ''}`}
               onClick={() => {
                 setLevel(f.value);
                 setPage(1);
