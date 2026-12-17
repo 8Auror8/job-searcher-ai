@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../App';
@@ -68,7 +68,7 @@ describe('CVs page', () => {
     expect((form.get('file') as File).name).toBe('cv.pdf');
   });
 
-  it('shows LinkedIn instructions and sends the linkedin origin', async () => {
+  it('explains how to use a LinkedIn PDF without suggesting a connection', async () => {
     let origin: FormDataEntryValue | null = null;
     mockApi((url, init) => {
       if (url === '/api/users/me') return { status: 200, body: fakeUser };
@@ -81,8 +81,16 @@ describe('CVs page', () => {
     });
     renderWithProviders(<App />, { route: '/app/cvs' });
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Importar de LinkedIn' }));
-    expect(screen.getByText(/OneJobHub no se conecta a LinkedIn/)).toBeVisible();
+    const help = await screen.findByRole('complementary', {
+      name: /Tu experiencia está en LinkedIn/,
+    });
+    expect(within(help).getByText(/OneJobHub no está conectado a LinkedIn/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Importar de LinkedIn/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /linkedin/i })).not.toBeInTheDocument();
+    await userEvent.click(within(help).getByRole('button', { name: /subir el PDF/ }));
+    expect(
+      screen.getByRole('checkbox', { name: /PDF que he descargado de mi perfil/ }),
+    ).toBeChecked();
     fireEvent.change(screen.getByLabelText('Archivo del CV'), { target: { files: [pdf()] } });
     await userEvent.click(screen.getByRole('button', { name: 'Analizar CV' }));
 
@@ -152,7 +160,15 @@ describe('preferences', () => {
       if (url === '/api/preferences') {
         return {
           status: 200,
-          body: { roles: [], locations: [], remote: 'any', min_salary: null, sources: [] },
+          body: {
+            roles: [],
+            locations: [],
+            remote: 'any',
+            min_salary: null,
+            sources: [],
+            spoken_languages: [],
+            schedule: 'any',
+          },
         };
       }
       return apiError('not_found', 404);
@@ -164,6 +180,8 @@ describe('preferences', () => {
       'Backend Developer{Enter}',
     );
     await userEvent.selectOptions(screen.getByLabelText('Modalidad'), 'remote');
+    await userEvent.selectOptions(screen.getByLabelText('Jornada'), 'part_time');
+    await userEvent.type(screen.getByLabelText('Añadir idiomas que hablas'), 'Inglés (B2){Enter}');
     await userEvent.click(screen.getByRole('checkbox', { name: 'Adzuna' }));
     await userEvent.click(screen.getByRole('button', { name: 'Guardar preferencias' }));
 
@@ -174,6 +192,8 @@ describe('preferences', () => {
       remote: 'remote',
       min_salary: null,
       sources: ['adzuna'],
+      spoken_languages: ['Inglés (B2)'],
+      schedule: 'part_time',
     });
   });
 });

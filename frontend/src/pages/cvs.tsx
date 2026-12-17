@@ -7,24 +7,24 @@ import { errorMessage } from '../lib/errors';
 
 export const CVS_KEY = ['cvs'] as const;
 
-type Mode = 'upload' | 'linkedin_pdf';
-
 const STATUS: Record<CvSummary['extraction_status'], { label: string; className: string }> = {
   ok: { label: 'Analizado con IA', className: 'bg-green-50 text-green-700' },
   manual: { label: 'Manual', className: 'bg-slate-100 text-slate-700' },
   failed: { label: 'Análisis pendiente', className: 'bg-amber-50 text-amber-800' },
 };
 
-function UploadPanel({ mode, onClose }: { mode: Mode; onClose: () => void }) {
+function UploadPanel({ fromLinkedin, onClose }: { fromLinkedin: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [isLinkedin, setIsLinkedin] = useState(fromLinkedin);
 
   const upload = useMutation({
-    mutationFn: () => cvApi.upload(file!, { origin: mode, consent }),
+    mutationFn: () =>
+      cvApi.upload(file!, { origin: isLinkedin ? 'linkedin_pdf' : 'upload', consent }),
     onSuccess: (cv) => {
       qc.invalidateQueries({ queryKey: CVS_KEY });
       navigate(`/app/cvs/${cv.id}`);
@@ -40,24 +40,10 @@ function UploadPanel({ mode, onClose }: { mode: Mode; onClose: () => void }) {
 
   return (
     <section
-      aria-label={mode === 'linkedin_pdf' ? 'Importar desde LinkedIn' : 'Subir CV'}
+      aria-label="Subir CV"
       className="space-y-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200"
     >
-      <h2 className="text-lg font-semibold">
-        {mode === 'linkedin_pdf' ? 'Importar tu perfil de LinkedIn' : 'Subir un CV'}
-      </h2>
-      {mode === 'linkedin_pdf' && (
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700">
-          <li>Abre tu perfil en LinkedIn.</li>
-          <li>
-            Pulsa <strong>Más</strong> → <strong>Guardar en PDF</strong> (o “Recursos” → “Guardar en
-            PDF”).
-          </li>
-          <li>
-            Sube aquí ese archivo. OneJobHub no se conecta a LinkedIn: solo lee el PDF que subes.
-          </li>
-        </ol>
-      )}
+      <h2 className="text-lg font-semibold">Subir un CV</h2>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -88,6 +74,14 @@ function UploadPanel({ mode, onClose }: { mode: Mode; onClose: () => void }) {
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
       </div>
+      <label className="flex items-center gap-2 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          checked={isLinkedin}
+          onChange={(e) => setIsLinkedin(e.target.checked)}
+        />
+        Es el PDF que he descargado de mi perfil de LinkedIn
+      </label>
       <label className="flex items-start gap-2 text-sm text-slate-700">
         <input
           type="checkbox"
@@ -205,10 +199,52 @@ function CvCard({ cv }: { cv: CvSummary }) {
   );
 }
 
+/** How to use a LinkedIn profile as a CV. The app never connects to LinkedIn (ADR-0005). */
+function LinkedinHelp({ onUpload }: { onUpload: () => void }) {
+  return (
+    <aside
+      aria-labelledby="linkedin-help"
+      className="space-y-3 rounded-2xl bg-slate-50 p-5 text-sm ring-1 ring-slate-200"
+    >
+      <h2 id="linkedin-help" className="font-semibold">
+        ¿Tu experiencia está en LinkedIn?
+      </h2>
+      <p className="text-slate-700">
+        Puedes usar tu perfil como CV. LinkedIn permite descargarlo en PDF, y ese archivo se sube
+        aquí como cualquier otro CV:
+      </p>
+      <ol className="list-decimal space-y-1 pl-5 text-slate-700">
+        <li>Entra en LinkedIn y abre tu perfil.</li>
+        <li>
+          Pulsa el botón <strong>Más</strong>, debajo de tu nombre, y elige{' '}
+          <strong>Guardar en PDF</strong>. El archivo se descargará en tu ordenador.
+        </li>
+        <li>
+          Vuelve aquí y súbelo con <strong>Subir CV</strong>.
+        </li>
+      </ol>
+      <p className="text-xs text-slate-600">
+        Los nombres pueden variar un poco según el idioma o la versión de LinkedIn.
+      </p>
+      <p className="rounded-xl bg-white p-3 text-xs text-slate-700 ring-1 ring-slate-200">
+        <strong>OneJobHub no está conectado a LinkedIn.</strong> No accede a tu cuenta ni lee tu
+        perfil: solo analiza el PDF que tú subes.
+      </p>
+      <button
+        type="button"
+        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold hover:bg-slate-100"
+        onClick={onUpload}
+      >
+        Ya lo tengo: subir el PDF
+      </button>
+    </aside>
+  );
+}
+
 export function CvsPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [upload, setUpload] = useState<{ fromLinkedin: boolean } | null>(null);
   const [showArchived, setShowArchived] = useState(false);
   const cvs = useQuery({
     queryKey: [...CVS_KEY, { showArchived }],
@@ -236,16 +272,9 @@ export function CvsPage() {
           <button
             type="button"
             className="rounded-lg bg-brand-600 px-3 py-2 font-semibold text-white hover:bg-brand-700"
-            onClick={() => setMode('upload')}
+            onClick={() => setUpload({ fromLinkedin: false })}
           >
             Subir CV
-          </button>
-          <button
-            type="button"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-semibold hover:bg-slate-50"
-            onClick={() => setMode('linkedin_pdf')}
-          >
-            Importar de LinkedIn
           </button>
           <button
             type="button"
@@ -258,30 +287,41 @@ export function CvsPage() {
       </div>
 
       {blank.isError && <Alert kind="error">{errorMessage(blank.error)}</Alert>}
-      {mode && <UploadPanel key={mode} mode={mode} onClose={() => setMode(null)} />}
+      <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-6 lg:space-y-0">
+        <div className="space-y-6">
+          {upload && (
+            <UploadPanel
+              key={String(upload.fromLinkedin)}
+              fromLinkedin={upload.fromLinkedin}
+              onClose={() => setUpload(null)}
+            />
+          )}
 
-      {cvs.isLoading && <p className="text-slate-500">Cargando…</p>}
-      {cvs.isError && <Alert kind="error">{errorMessage(cvs.error)}</Alert>}
-      {cvs.data && cvs.data.length === 0 && !mode && (
-        <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-600">
-          Aún no tienes ningún CV. Sube uno o importa tu perfil de LinkedIn para empezar.
+          {cvs.isLoading && <p className="text-slate-500">Cargando…</p>}
+          {cvs.isError && <Alert kind="error">{errorMessage(cvs.error)}</Alert>}
+          {cvs.data && cvs.data.length === 0 && !upload && (
+            <div className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-600">
+              Aún no tienes ningún CV. Sube uno o créalo desde cero para empezar.
+            </div>
+          )}
+          {cvs.data && cvs.data.length > 0 && (
+            <ul className="space-y-3">
+              {cvs.data.map((cv) => (
+                <CvCard key={cv.id} cv={cv} />
+              ))}
+            </ul>
+          )}
+          <label className="flex items-center gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              checked={showArchived}
+              onChange={(e) => setShowArchived(e.target.checked)}
+            />
+            Mostrar archivados
+          </label>
         </div>
-      )}
-      {cvs.data && cvs.data.length > 0 && (
-        <ul className="space-y-3">
-          {cvs.data.map((cv) => (
-            <CvCard key={cv.id} cv={cv} />
-          ))}
-        </ul>
-      )}
-      <label className="flex items-center gap-2 text-sm text-slate-600">
-        <input
-          type="checkbox"
-          checked={showArchived}
-          onChange={(e) => setShowArchived(e.target.checked)}
-        />
-        Mostrar archivados
-      </label>
+        <LinkedinHelp onUpload={() => setUpload({ fromLinkedin: true })} />
+      </div>
     </section>
   );
 }
