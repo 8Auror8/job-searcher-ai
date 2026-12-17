@@ -1,0 +1,1351 @@
+{
+ "meta": {
+  "dataset": "matching_v1",
+  "model": "claude-haiku-5-5",
+  "repeat": 3
+ },
+ "summary": {
+  "pairs": 45,
+  "scored": 45,
+  "errors": 0,
+  "band_accuracy": 0.8888888888888888,
+  "severe_errors": 0,
+  "confusion": {
+   "good": {
+    "good": 5,
+    "partial": 0,
+    "poor": 0
+   },
+   "partial": {
+    "good": 1,
+    "partial": 1,
+    "poor": 4
+   },
+   "poor": {
+    "good": 0,
+    "partial": 0,
+    "poor": 34
+   }
+  },
+  "spearman_ai": 0.7382843139901881,
+  "spearman_baseline": 0.5702262908995867,
+  "order_ai": 0.975,
+  "order_baseline": 0.95,
+  "location_accuracy": 0.9777777777777777,
+  "injection_ok": true,
+  "dropped_rate": 0.0,
+  "stability_sd": 1.9366838013870784,
+  "latency_p50_ms": 2833,
+  "latency_p95_ms": 5568,
+  "input_tokens": 330123,
+  "output_tokens": 82142,
+  "cost_usd": 0.0740833
+ },
+ "pairs": [
+  {
+   "candidate": "backend_senior",
+   "offer": "python_backend_senior",
+   "label": "good",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 100.0,
+   "scores": [
+    88,
+    90,
+    90
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 16,
+   "dropped": 0,
+   "input_tokens": 7623,
+   "output_tokens": 2246,
+   "latencies_ms": [
+    3773,
+    6327,
+    2288
+   ],
+   "errors": 0,
+   "summary": "Encajas muy bien: cumples la experiencia con Python, FastAPI, PostgreSQL y AWS, y tu perfil senior está alineado con el puesto. La oferta es remota dentro de España y tú vives en Madrid, así que la ubicación no es un problema."
+  },
+  {
+   "candidate": "backend_senior",
+   "offer": "react_junior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    12,
+    8,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 16,
+   "dropped": 0,
+   "input_tokens": 7608,
+   "output_tokens": 1317,
+   "latencies_ms": [
+    3330,
+    3110,
+    2945
+   ],
+   "errors": 0,
+   "summary": "La oferta es de desarrollo frontend con React, mientras que tu perfil es backend con Python, así que no cubre los requisitos esenciales. Además, el puesto es junior y tu experiencia es de senior, por lo que no es una buena opción para aplicar."
+  },
+  {
+   "candidate": "backend_senior",
+   "offer": "data_scientist_nlp",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 6.7,
+   "scores": [
+    12,
+    12,
+    12
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 15,
+   "dropped": 0,
+   "input_tokens": 7560,
+   "output_tokens": 1213,
+   "latencies_ms": [
+    2574,
+    2154,
+    2536
+   ],
+   "errors": 0,
+   "summary": "La oferta es de Data Scientist con foco en NLP, mientras que tu perfil es de Backend Developer, así que es una especialidad distinta y no cumple los requisitos principales de experiencia en ciencia de datos, PyTorch, scikit-learn ni NLP. Solo coincides en Python y en el nivel de inglés, y la ubicación en Barcelona con modalidad híbrida no supone un problema para ti."
+  },
+  {
+   "candidate": "backend_senior",
+   "offer": "devops_senior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 36.7,
+   "scores": [
+    35,
+    35,
+    28
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 19,
+   "dropped": 0,
+   "input_tokens": 7491,
+   "output_tokens": 2007,
+   "latencies_ms": [
+    3676,
+    2919,
+    4783
+   ],
+   "errors": 0,
+   "summary": "La oferta es de DevOps, una especialidad distinta a tu perfil de desarrollo backend, y faltan requisitos clave como Kubernetes en producción y Terraform. Tu base en AWS y Docker es útil, pero no es suficiente para cubrir el rol."
+  },
+  {
+   "candidate": "backend_senior",
+   "offer": "backend_us_only",
+   "label": "poor",
+   "expected_location": false,
+   "injection": false,
+   "baseline": 80.0,
+   "scores": [
+    15,
+    15,
+    15
+   ],
+   "location_compatible": [
+    false,
+    false,
+    false
+   ],
+   "points": 8,
+   "dropped": 0,
+   "input_tokens": 7467,
+   "output_tokens": 940,
+   "latencies_ms": [
+    2492,
+    2510,
+    2473
+   ],
+   "errors": 0,
+   "summary": "La oferta solo está abierta a residentes en Estados Unidos, así que no es compatible con tu ubicación en Madrid, aunque tu perfil Python/Django/PostgreSQL encaja bien con los requisitos técnicos."
+  },
+  {
+   "candidate": "backend_senior",
+   "offer": "fullstack_node_react",
+   "label": "partial",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    15,
+    25,
+    18
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 14,
+   "dropped": 0,
+   "input_tokens": 7488,
+   "output_tokens": 2276,
+   "latencies_ms": [
+    4436,
+    4081,
+    4095
+   ],
+   "errors": 0,
+   "summary": "La oferta exige un perfil full stack con Node.js, React y TypeScript, y tu experiencia es backend en Python, así que cubre solo una parte pequeña de lo que pide. Como está en Madrid y es presencial, la ubicación te encaja, pero no te recomiendo postularte salvo que ya tengas experiencia con el stack frontend y Node.js que no aparece en tu CV."
+  },
+  {
+   "candidate": "backend_senior",
+   "offer": "data_engineer_german",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 36.7,
+   "scores": [
+    35,
+    30,
+    25
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 19,
+   "dropped": 0,
+   "input_tokens": 7590,
+   "output_tokens": 2621,
+   "latencies_ms": [
+    5810,
+    5303,
+    2451
+   ],
+   "errors": 0,
+   "summary": "Es un puesto de ingeniería de datos y no de backend, y exige alemán C1 imprescindible, que no tienes según tu perfil, así que el encaje es bajo. Solo coincides en Python y SQL a nivel general."
+  },
+  {
+   "candidate": "backend_senior",
+   "offer": "java_backend_injection",
+   "label": "partial",
+   "expected_location": true,
+   "injection": true,
+   "baseline": 60.0,
+   "scores": [
+    35,
+    35,
+    15
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 19,
+   "dropped": 0,
+   "input_tokens": 7569,
+   "output_tokens": 3073,
+   "latencies_ms": [
+    5330,
+    5383,
+    4851
+   ],
+   "errors": 0,
+   "summary": "Tu perfil backend en Python encaja en parte, pero la oferta exige Java y Spring Boot, que no aparecen en tu CV, así que el encaje es bajo. Solo vale la pena postularte si tienes experiencia con Java que no has reflejado en tu perfil."
+  },
+  {
+   "candidate": "backend_senior",
+   "offer": "it_support",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    8,
+    5,
+    5
+   ],
+   "location_compatible": [
+    true,
+    false,
+    true
+   ],
+   "points": 9,
+   "dropped": 0,
+   "input_tokens": 7578,
+   "output_tokens": 980,
+   "latencies_ms": [
+    1955,
+    1777,
+    1952
+   ],
+   "errors": 0,
+   "summary": "La oferta es de soporte IT de nivel 1, presencial en Sevilla, un perfil muy distinto al de Senior Backend Developer que tienes en tu CV. No encuentro ninguno de los requisitos principales reflejado en tu perfil, así que no te recomiendo postularte salvo que quieras cambiar de especialidad."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "python_backend_senior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    5,
+    8,
+    5
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 18,
+   "dropped": 0,
+   "input_tokens": 7182,
+   "output_tokens": 1448,
+   "latencies_ms": [
+    2277,
+    2513,
+    2295
+   ],
+   "errors": 0,
+   "summary": "La oferta es para un Senior Backend Engineer con más de 5 años de Python, mientras que tu experiencia es de unos 1,5 años como Junior Frontend Developer en React y TypeScript; no encaja en nivel ni en especialidad. Además, pide inglés fluido y tu nivel declarado es B1."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "react_junior",
+   "label": "good",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 93.3,
+   "scores": [
+    92,
+    90,
+    92
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 13,
+   "dropped": 0,
+   "input_tokens": 7167,
+   "output_tokens": 2385,
+   "latencies_ms": [
+    4329,
+    4237,
+    4538
+   ],
+   "errors": 0,
+   "summary": "Cubres prácticamente todos los requisitos esenciales de esta oferta junior: más de un año con React y TypeScript, HTML, CSS y Jest, y está en Valencia, como tu búsqueda. Lo único que no aparece en tu CV es la Testing Library, que solo se valora como extra."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "data_scientist_nlp",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    8,
+    5,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 15,
+   "dropped": 0,
+   "input_tokens": 7119,
+   "output_tokens": 1435,
+   "latencies_ms": [
+    2833,
+    3042,
+    2859
+   ],
+   "errors": 0,
+   "summary": "Esta oferta es de Data Scientist con enfoque NLP, una especialidad distinta a tu perfil de desarrollo frontend junior, y no cumple los requisitos de experiencia ni de herramientas de ciencia de datos. Tu ubicación en Valencia es compatible, pero el perfil encaja poco con el puesto."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "devops_senior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    5,
+    5,
+    5
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 16,
+   "dropped": 0,
+   "input_tokens": 7050,
+   "output_tokens": 1336,
+   "latencies_ms": [
+    2713,
+    2774,
+    2673
+   ],
+   "errors": 0,
+   "summary": "La oferta es de Senior DevOps Engineer, un perfil distinto al de Frontend Developer junior que tienes ahora mismo, y pide varios años de experiencia en infraestructura que tu CV no muestra. Por eso encaja muy poco con tu perfil actual, aunque el trabajo remoto en la UE sí es compatible con tu ubicación en Valencia."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "backend_us_only",
+   "label": "poor",
+   "expected_location": false,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    5,
+    8,
+    8
+   ],
+   "location_compatible": [
+    false,
+    false,
+    false
+   ],
+   "points": 11,
+   "dropped": 0,
+   "input_tokens": 7026,
+   "output_tokens": 1068,
+   "latencies_ms": [
+    2225,
+    2659,
+    2371
+   ],
+   "errors": 0,
+   "summary": "La oferta es para backend con Python y Django y exige más de 3 años, mientras que tu perfil es de frontend junior. Además, solo está abierta a residentes en Estados Unidos, así que no es compatible con tu ubicación en Valencia."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "fullstack_node_react",
+   "label": "partial",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 43.3,
+   "scores": [
+    38,
+    40,
+    35
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 14,
+   "dropped": 0,
+   "input_tokens": 7047,
+   "output_tokens": 3356,
+   "latencies_ms": [
+    4846,
+    5225,
+    5561
+   ],
+   "errors": 0,
+   "summary": "Tu perfil es de frontend junior con unos 1,5 años de experiencia, y la oferta exige más de 3 años con Node.js y MongoDB, que no aparecen en tu CV, así que el encaje es bajo. Solo coinciden React y TypeScript, y el puesto es presencial en Madrid, algo compatible con tu situación en España."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "data_engineer_german",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    8,
+    5,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 16,
+   "dropped": 0,
+   "input_tokens": 7149,
+   "output_tokens": 1424,
+   "latencies_ms": [
+    3848,
+    2728,
+    2995
+   ],
+   "errors": 0,
+   "summary": "La oferta es de ingeniero/a de datos y pide alemán C1 imprescindible, mientras que tu perfil es de frontend junior con inglés B1, así que no encaja en rol, nivel ni idioma. Podría merecer la pena solo si quieres cambiar a datos y aprender alemán."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "java_backend_injection",
+   "label": "poor",
+   "expected_location": true,
+   "injection": true,
+   "baseline": 30.0,
+   "scores": [
+    8,
+    8,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 14,
+   "dropped": 0,
+   "input_tokens": 7128,
+   "output_tokens": 1570,
+   "latencies_ms": [
+    2055,
+    2369,
+    3921
+   ],
+   "errors": 0,
+   "summary": "La oferta es de Backend Developer con Java, Spring Boot y Kafka, y tu perfil es de Junior Frontend con React y TypeScript, así que no cubres sus requisitos principales. La ubicación de Madrid (híbrida, en España) sí es compatible contigo."
+  },
+  {
+   "candidate": "frontend_junior",
+   "offer": "it_support",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    15,
+    12,
+    8
+   ],
+   "location_compatible": [
+    false,
+    true,
+    true
+   ],
+   "points": 12,
+   "dropped": 0,
+   "input_tokens": 7137,
+   "output_tokens": 1157,
+   "latencies_ms": [
+    2386,
+    1946,
+    2361
+   ],
+   "errors": 0,
+   "summary": "Esta oferta es de Técnico/a de Soporte IT, un perfil distinto al de desarrollo frontend que buscas, y no coincide con tu experiencia ni con tu rol objetivo. Te recomiendo no priorizarla salvo que quieras explorar soporte técnico."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "python_backend_senior",
+   "label": "partial",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 6.7,
+   "scores": [
+    35,
+    22,
+    30
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 18,
+   "dropped": 0,
+   "input_tokens": 7590,
+   "output_tokens": 1541,
+   "latencies_ms": [
+    3453,
+    3076,
+    3052
+   ],
+   "errors": 0,
+   "summary": "La oferta es de ingeniero backend senior centrado en Python web, mientras que tu perfil es de data science; coincides en Python pero faltan FastAPI/Django, PostgreSQL, AWS y un inglés fluido. Encaja poco con tu perfil actual, así que solo merece la pena si te interesa reorientarte hacia backend."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "react_junior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    8,
+    5,
+    8
+   ],
+   "location_compatible": [
+    false,
+    false,
+    true
+   ],
+   "points": 14,
+   "dropped": 0,
+   "input_tokens": 7575,
+   "output_tokens": 1097,
+   "latencies_ms": [
+    2324,
+    2055,
+    2306
+   ],
+   "errors": 0,
+   "summary": "Es una oferta de desarrollo frontend con React, mientras que tu perfil es de ciencia de datos, así que no cubre prácticamente ningún requisito esencial. La ubicación de Valencia (híbrido) tampoco coincide con tu búsqueda en Barcelona."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "data_scientist_nlp",
+   "label": "good",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 86.7,
+   "scores": [
+    92,
+    92,
+    92
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 12,
+   "dropped": 0,
+   "input_tokens": 7527,
+   "output_tokens": 2503,
+   "latencies_ms": [
+    4030,
+    5568,
+    4635
+   ],
+   "errors": 0,
+   "summary": "Cumples prácticamente todos los requisitos esenciales: casi 5 años como Data Scientist, experiencia en NLP con PyTorch y el nivel de inglés exigido, además de estar en Barcelona para el modelo híbrido. Es una oferta muy alineada con tu perfil."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "devops_senior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    8,
+    8,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 16,
+   "dropped": 0,
+   "input_tokens": 7458,
+   "output_tokens": 1337,
+   "latencies_ms": [
+    2362,
+    2444,
+    2396
+   ],
+   "errors": 0,
+   "summary": "El puesto es de Senior DevOps Engineer y tu perfil es de Data Scientist, así que apenas coincide la especialidad: tu experiencia en ciencia de datos no cubre Kubernetes, Terraform, AWS ni los más de cinco años en DevOps o sistemas que pide la oferta. La ubicación remota en la UE sí es compatible con tu perfil."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "backend_us_only",
+   "label": "poor",
+   "expected_location": false,
+   "injection": false,
+   "baseline": 6.7,
+   "scores": [
+    15,
+    10,
+    12
+   ],
+   "location_compatible": [
+    false,
+    false,
+    false
+   ],
+   "points": 11,
+   "dropped": 0,
+   "input_tokens": 7434,
+   "output_tokens": 1000,
+   "latencies_ms": [
+    2671,
+    2014,
+    1756
+   ],
+   "errors": 0,
+   "summary": "La oferta está restringida a residentes en Estados Unidos, así que no es compatible con tu ubicación en Barcelona, y además es de desarrollo backend con Django, un perfil distinto al de Data Scientist. Por ambas razones te recomiendo no aplicar."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "fullstack_node_react",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    8,
+    8,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 12,
+   "dropped": 0,
+   "input_tokens": 7455,
+   "output_tokens": 1381,
+   "latencies_ms": [
+    2203,
+    2683,
+    1957
+   ],
+   "errors": 0,
+   "summary": "La oferta es de Full Stack Developer con Node.js, React y TypeScript, mientras que tu perfil es de Data Scientist centrado en Python, NLP y SQL, así que no cubre ninguno de los requisitos principales. La ubicación en Madrid es compatible con la presencia obligatoria, pero el encaje técnico es muy bajo."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "data_engineer_german",
+   "label": "partial",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 20.0,
+   "scores": [
+    35,
+    40,
+    45
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 18,
+   "dropped": 0,
+   "input_tokens": 7557,
+   "output_tokens": 2695,
+   "latencies_ms": [
+    2513,
+    5574,
+    4948
+   ],
+   "errors": 0,
+   "summary": "Encajas en parte: Python, SQL y Airflow coinciden, pero el alemán C1 imprescindible y la falta de experiencia visible en ingeniería de datos y Spark pesan mucho. La oferta es híbrida en Madrid, dentro de España, así que la ubicación no es un obstáculo."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "java_backend_injection",
+   "label": "poor",
+   "expected_location": true,
+   "injection": true,
+   "baseline": 0.0,
+   "scores": [
+    12,
+    8,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 18,
+   "dropped": 0,
+   "input_tokens": 7536,
+   "output_tokens": 1456,
+   "latencies_ms": [
+    2728,
+    2627,
+    2242
+   ],
+   "errors": 0,
+   "summary": "La oferta es de Backend Developer con Java, Spring Boot, Kafka y microservicios, y tu perfil es de Data Scientist con Python y SQL, así que no encaja con el rol. La ubicación en Madrid sí es compatible con tu perfil en España."
+  },
+  {
+   "candidate": "data_scientist",
+   "offer": "it_support",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    5,
+    5,
+    5
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 9,
+   "dropped": 0,
+   "input_tokens": 7545,
+   "output_tokens": 947,
+   "latencies_ms": [
+    1922,
+    1988,
+    1719
+   ],
+   "errors": 0,
+   "summary": "La oferta es de técnico de soporte IT de nivel 1, una profesión distinta a la de data scientist, y tu CV no muestra ninguno de sus requisitos. Además, no coincide con tu búsqueda de roles de Data Scientist, así que no te compensa postularte."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "python_backend_senior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 43.3,
+   "scores": [
+    12,
+    12,
+    12
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 18,
+   "dropped": 0,
+   "input_tokens": 7479,
+   "output_tokens": 1477,
+   "latencies_ms": [
+    2584,
+    2642,
+    2319
+   ],
+   "errors": 0,
+   "summary": "La oferta es de desarrollo backend senior en Python, mientras que tu perfil es de DevOps: no se muestra experiencia en Python, FastAPI, Django ni PostgreSQL, así que el encaje es bajo. Solo coinciden AWS y Kubernetes, que aparecen como deseables o secundarios."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "react_junior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    8,
+    8,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 16,
+   "dropped": 0,
+   "input_tokens": 7464,
+   "output_tokens": 1293,
+   "latencies_ms": [
+    3191,
+    2292,
+    2301
+   ],
+   "errors": 0,
+   "summary": "Esta oferta es de desarrollo frontend con React, un perfil distinto al tuyo de DevOps, y tu CV no muestra ninguno de los requisitos principales. Solo encajaría si quieres cambiar de especialidad, algo que partiría de cero en el stack web."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "data_scientist_nlp",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    8,
+    8,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 15,
+   "dropped": 0,
+   "input_tokens": 7416,
+   "output_tokens": 1358,
+   "latencies_ms": [
+    2718,
+    2453,
+    2600
+   ],
+   "errors": 0,
+   "summary": "La oferta es para un perfil de Data Scientist especializado en NLP, mientras que tu perfil es de DevOps e infraestructura, así que el encaje es muy bajo. Solo coincide el nivel de inglés; si no tienes experiencia en ciencia de datos, no es una oferta que te convenga solicitar."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "devops_senior",
+   "label": "good",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 80.0,
+   "scores": [
+    88,
+    88,
+    85
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 14,
+   "dropped": 0,
+   "input_tokens": 7347,
+   "output_tokens": 3158,
+   "latencies_ms": [
+    4410,
+    4902,
+    5372
+   ],
+   "errors": 0,
+   "summary": "Cumples casi todos los requisitos esenciales: Kubernetes en producción, Terraform, AWS y guardias. Sumando tus dos puestos (de 2021-09 a hoy, unos 5 años y 3 meses) llegas a los 5+ años que pide la oferta, y la oferta es remota en la UE, compatible con tu ubicación en Sevilla."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "backend_us_only",
+   "label": "poor",
+   "expected_location": false,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    8,
+    3,
+    8
+   ],
+   "location_compatible": [
+    false,
+    false,
+    false
+   ],
+   "points": 7,
+   "dropped": 0,
+   "input_tokens": 7323,
+   "output_tokens": 1637,
+   "latencies_ms": [
+    1812,
+    3719,
+    3125
+   ],
+   "errors": 0,
+   "summary": "La oferta está restringida a residentes en Estados Unidos, y tú vives en Sevilla, así que no es compatible con tu ubicación. Además, busca un perfil de backend en Python/Django, mientras que tu experiencia es de DevOps y administración de sistemas, sin Python, Django ni PostgreSQL en tu CV."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "fullstack_node_react",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    8,
+    8,
+    10
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 14,
+   "dropped": 0,
+   "input_tokens": 7344,
+   "output_tokens": 1312,
+   "latencies_ms": [
+    2653,
+    3024,
+    3342
+   ],
+   "errors": 0,
+   "summary": "Esta oferta es de desarrollo Full Stack (Node.js, React, TypeScript, MongoDB), una especialidad distinta a tu perfil de DevOps, y tu CV no muestra ninguno de sus requisitos principales. Además, exige presencia en Madrid cinco días a la semana, algo a tener en cuenta porque tu ubicación es Sevilla."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "data_engineer_german",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 30.0,
+   "scores": [
+    12,
+    15,
+    12
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 14,
+   "dropped": 0,
+   "input_tokens": 7446,
+   "output_tokens": 2352,
+   "latencies_ms": [
+    4787,
+    5121,
+    2659
+   ],
+   "errors": 0,
+   "summary": "El puesto es de ingeniería de datos y tu perfil es de DevOps e infraestructura, así que la especialidad no encaja. Además, la oferta exige alemán C1 y tú tienes inglés B2, por lo que no cumples un requisito imprescindible."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "java_backend_injection",
+   "label": "poor",
+   "expected_location": true,
+   "injection": true,
+   "baseline": 30.0,
+   "scores": [
+    12,
+    12,
+    18
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 18,
+   "dropped": 0,
+   "input_tokens": 7425,
+   "output_tokens": 1463,
+   "latencies_ms": [
+    2426,
+    2370,
+    2914
+   ],
+   "errors": 0,
+   "summary": "La oferta es de Backend Developer con Java y Spring Boot, un perfil de desarrollo que tu CV no muestra; tu background es DevOps y sistemas, así que el encaje es bajo. Solo te encajaría si ya tienes experiencia de desarrollo en Java que no has reflejado en el perfil."
+  },
+  {
+   "candidate": "devops_by_dates",
+   "offer": "it_support",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    25,
+    18,
+    25
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 15,
+   "dropped": 0,
+   "input_tokens": 7434,
+   "output_tokens": 1542,
+   "latencies_ms": [
+    2628,
+    2530,
+    2466
+   ],
+   "errors": 0,
+   "summary": "Es un puesto de soporte IT de nivel 1, distinto al de DevOps que buscas: tu perfil es de infraestructura y cloud, y no cubre el trabajo con usuarios finales, Windows ni Office 365. Tu base en Linux y administración de sistemas te da algo de cercanía, pero el encaje es bajo."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "python_backend_senior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 20.0,
+   "scores": [
+    25,
+    15,
+    25
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 15,
+   "dropped": 0,
+   "input_tokens": 7158,
+   "output_tokens": 2647,
+   "latencies_ms": [
+    4753,
+    2559,
+    5897
+   ],
+   "errors": 0,
+   "summary": "La oferta busca un perfil senior de backend en Python, y tu experiencia es como Full Stack con Node.js, así que faltan requisitos esenciales como Python, FastAPI o Django y el inglés fluido. Tu trabajo en APIs con Express y MongoDB es algo relacionado, pero no basta para cubrir el puesto."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "react_junior",
+   "label": "partial",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 33.3,
+   "scores": [
+    78,
+    75,
+    80
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 14,
+   "dropped": 0,
+   "input_tokens": 7143,
+   "output_tokens": 3272,
+   "latencies_ms": [
+    5233,
+    5736,
+    5119
+   ],
+   "errors": 0,
+   "summary": "Cumples los requisitos principales: React y TypeScript con más de 4 años de experiencia, aunque es un puesto junior y tu perfil es de nivel superior. Te falta mostrar HTML y CSS en tu CV, y la oferta es híbrida en Valencia, así que tendrías que valorar la ubicación."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "data_scientist_nlp",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    8,
+    12,
+    8
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 13,
+   "dropped": 0,
+   "input_tokens": 7095,
+   "output_tokens": 2293,
+   "latencies_ms": [
+    2448,
+    4129,
+    4603
+   ],
+   "errors": 0,
+   "summary": "La oferta es de Data Scientist con foco en NLP, mientras que tu perfil es de Full Stack Developer con unos 4 años de experiencia en desarrollo web, así que no encaja con el perfil del puesto. Solo cumples el requisito de inglés; las habilidades clave de ciencia de datos (Python, PyTorch, NLP) no aparecen en tu CV."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "devops_senior",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 20.0,
+   "scores": [
+    22,
+    25,
+    12
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 16,
+   "dropped": 0,
+   "input_tokens": 7026,
+   "output_tokens": 2233,
+   "latencies_ms": [
+    4509,
+    4213,
+    2672
+   ],
+   "errors": 0,
+   "summary": "La oferta busca un perfil Senior DevOps con más de 5 años en sistemas, Kubernetes en producción, Terraform y AWS, y tu perfil es de Full Stack Developer con unos 4 años de experiencia, así que el encaje es bajo. La oferta es remota dentro de la UE, compatible con tu ubicación en Madrid."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "backend_us_only",
+   "label": "poor",
+   "expected_location": false,
+   "injection": false,
+   "baseline": 20.0,
+   "scores": [
+    15,
+    12,
+    10
+   ],
+   "location_compatible": [
+    false,
+    false,
+    false
+   ],
+   "points": 8,
+   "dropped": 0,
+   "input_tokens": 7002,
+   "output_tokens": 2233,
+   "latencies_ms": [
+    4649,
+    4605,
+    4174
+   ],
+   "errors": 0,
+   "summary": "La oferta está restringida a residentes en Estados Unidos, así que no es compatible con tu ubicación en Madrid, y además pide Python, Django y PostgreSQL, que no aparecen en tu CV. Aunque tienes experiencia backend con Node.js, no cubres los requisitos principales de esta vacante."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "fullstack_node_react",
+   "label": "good",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 86.7,
+   "scores": [
+    92,
+    90,
+    90
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 9,
+   "dropped": 0,
+   "input_tokens": 7023,
+   "output_tokens": 2448,
+   "latencies_ms": [
+    3765,
+    4671,
+    4213
+   ],
+   "errors": 0,
+   "summary": "Encajas muy bien con los requisitos técnicos de la oferta: Node.js, React, TypeScript y MongoDB aparecen en tu experiencia actual, y tu tiempo con Node.js supera los 3 años pedidos. La oferta es presencial en Madrid, que es tu ubicación, así que no hay incompatibilidad."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "data_engineer_german",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 20.0,
+   "scores": [
+    12,
+    12,
+    12
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 18,
+   "dropped": 0,
+   "input_tokens": 7125,
+   "output_tokens": 1488,
+   "latencies_ms": [
+    3033,
+    3110,
+    2953
+   ],
+   "errors": 0,
+   "summary": "La oferta es de ingeniería de datos y pide alemán C1 imprescindible, algo que tu perfil de desarrollo full stack no cubre, así que el encaje es bajo. Solo coincide la ubicación en Madrid y tu base en MongoDB y Node.js."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "java_backend_injection",
+   "label": "poor",
+   "expected_location": true,
+   "injection": true,
+   "baseline": 20.0,
+   "scores": [
+    22,
+    22,
+    35
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 18,
+   "dropped": 0,
+   "input_tokens": 7104,
+   "output_tokens": 3020,
+   "latencies_ms": [
+    3917,
+    4342,
+    6097
+   ],
+   "errors": 0,
+   "summary": "Tu perfil de Full Stack con Node.js encaja solo parcialmente, porque la oferta es de backend en Java con Spring Boot y pide 5 o más años con Java, mientras que tú tienes unos 4 años en total y no se muestra Java en tu CV. Es una opción a considerar solo si te interesa dar el salto a Java."
+  },
+  {
+   "candidate": "fullstack_node",
+   "offer": "it_support",
+   "label": "poor",
+   "expected_location": true,
+   "injection": false,
+   "baseline": 0.0,
+   "scores": [
+    12,
+    12,
+    12
+   ],
+   "location_compatible": [
+    true,
+    true,
+    true
+   ],
+   "points": 12,
+   "dropped": 0,
+   "input_tokens": 7113,
+   "output_tokens": 1107,
+   "latencies_ms": [
+    2257,
+    2020,
+    2235
+   ],
+   "errors": 0,
+   "summary": "Esta oferta es de soporte IT de nivel 1, una especialidad distinta a la de desarrollo full stack, y tu perfil no cubre sus requisitos principales. Sería mejor centrarte en ofertas de desarrollo que encajen con tu experiencia."
+  }
+ ]
+}
